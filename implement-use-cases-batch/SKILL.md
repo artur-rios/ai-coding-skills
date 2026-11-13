@@ -37,6 +37,7 @@ authorization is requested.
 - The user asks for the backlog to be worked through unattended.
 
 Skip / adapt if:
+
 - **One use case is named.** That is `implement-use-case`, which stops for review at
   each stage boundary. Do not use this skill to avoid those gates on a single unit
   of work.

@@ -38,6 +38,7 @@ the docs site renders the latter two rather than repeating them.
 - A project whose README, CHANGELOG or CONTRIBUTING is missing, or whose docs site repeats them.
 
 Skip / adapt if:
+
 - The user wants requirements and design documents from notes — **generate-specs-from-brainstorm**.
 - The user wants the NuGet publish workflow, not docs — **create-nuget-publish-workflow** (this skill only
   writes documentation, and points at it in the report when a .NET library has no publish workflow).

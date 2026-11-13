@@ -38,6 +38,7 @@ the user approves the plan.
   and issues — and a README that tracks them.
 
 Skip / adapt if:
+
 - The user wants a README or a documentation site for **existing code** — that is
   `generate-project-docs`.
 - The user wants to implement something. Specs come first, but this skill stops
@@ -94,7 +95,7 @@ The **project root** is the folder the brainstorm was found in — unless it is
 already inside a folder named `initial/`, in which case the root is that folder's
 parent. Everything is written relative to that root:
 
-```
+```text
 <project-root>/
 ├── README.md          ← Phase 3
 ├── CHANGELOG.md       ← Phase 3
@@ -137,7 +138,7 @@ what a person reads to understand the project in ten minutes.
 
 **`Project Overview.md`**
 
-```
+```text
 # Project Overview — <Project Name>
 
 ## What This Is          one paragraph
@@ -150,7 +151,7 @@ what a person reads to understand the project in ten minutes.
 
 **`Technology Stack.md`**
 
-```
+```text
 # Technology Stack — <Project Name>
 
 ## Platform & Language       with version if decided
@@ -173,7 +174,7 @@ pause gates unless the user explicitly said an agent may advance unattended.
 
 **`Business Rules.md`**
 
-```
+```text
 # Business Rules — <Project Name>
 
 ## Domain Entities        what each represents
@@ -293,7 +294,7 @@ Derive, in this order:
    **exactly one foundation issue** for the project scaffold and initial
    infrastructure that everything else is built on. That is the whole backlog:
 
-   ```
+   ```text
    issue count = number of use cases + 1
    ```
 
@@ -384,6 +385,7 @@ Check the Phase 3 output too:
 - [ ] The README's issue numbers match what GitHub actually returned.
 
 Then tell the user:
+
 - The fourteen files written and where, and that `Brainstorm.md` moved into
   `initial/`.
 - The milestones and issues created — or why they were not.

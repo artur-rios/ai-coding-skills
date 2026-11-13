@@ -79,6 +79,7 @@ them to set `<PackageId>` explicitly before generating a multi-package workflow.
 Single-package repos are unaffected — the tag carries only a version.
 
 Both layouts are valid:
+
 - Single: project may sit directly in `src/` (e.g. `src/MyLib.csproj`).
 - Multi: each project in its own folder `src/<PackageId>/<PackageId>.csproj`
   (the multi-package workflow's "Locate project" step assumes this layout).

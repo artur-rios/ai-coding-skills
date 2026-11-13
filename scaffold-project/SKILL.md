@@ -34,6 +34,7 @@ writes.** Check before asking anything (step 0).
   .NET layered Web API path.
 
 Skip / adapt if:
+
 - The user is adding a project, package or module to an **existing** repository —
   follow that repository's own conventions instead.
 - The repository exists and the user only wants a piece of it: tests
@@ -45,7 +46,7 @@ Skip / adapt if:
 
 Every stack produces this, whatever else it adds:
 
-```
+```text
 docs/                                  .gitkeep unless the stack writes a docs site there
 src/                                   all production code
 tests/                                 all tests
@@ -252,6 +253,7 @@ builds.
 ### 9. Report
 
 Tell the user:
+
 - The stack, kind, names, and the versions the generator or package manager resolved.
 - The tree that was created.
 - The license, and the CONTRIBUTING / branch-policy variant and why.

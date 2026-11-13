@@ -6,7 +6,7 @@ the lower-cased schema/image name.
 
 ## Directory tree
 
-```
+```text
 .config/dotnet-tools.json
 .github/workflows/{tests,check-openapi,build-docs,branch-policy}.yml
 api-client/
@@ -81,7 +81,7 @@ read its Swagger configuration, and including it would make every solution-wide
 
 ## Project reference graph
 
-```
+```text
 Domain      → (nothing)
 Shared      → (nothing)
 Command     → Domain, Shared

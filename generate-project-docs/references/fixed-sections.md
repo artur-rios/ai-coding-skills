@@ -66,6 +66,7 @@ This project is licensed under the [MIT License](https://en.wikipedia.org/wiki/M
 ```
 
 Common variants:
+
 - MIT → `[MIT License](https://en.wikipedia.org/wiki/MIT_License)`
 - Apache-2.0 → `[Apache License 2.0](https://en.wikipedia.org/wiki/Apache_License)`
 - GPL-3.0 → `[GNU GPL v3](https://en.wikipedia.org/wiki/GNU_General_Public_License)`

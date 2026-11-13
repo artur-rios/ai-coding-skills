@@ -14,7 +14,7 @@ plan is presented first, in the README, and only then created.
 
 The backlog is **one issue per use case, plus exactly one foundation issue**:
 
-```
+```text
 issue count = number of UC-xx use cases + 1
 ```
 
@@ -138,7 +138,7 @@ Example descriptions:
 
 > **M-01 — Foundation.** Repository, configuration, and persistence in place, with
 > CI running the test suite. Covers IR-01 through IR-04. No dependencies.
-
+>
 > **M-02 — Order management.** Orders can be created, read, updated and cancelled.
 > Covers UC-01 through UC-06. Depends on M-01.
 

@@ -23,6 +23,7 @@ Content whose home is the README, `CONTRIBUTING.md` or `CHANGELOG.md` is **not c
 ## If a site already exists
 
 If `docs/hugo.toml` (or `docs/config.toml`) exists, do NOT re-init. Only:
+
 - Add/update content pages under `docs/content/en/docs/` to match the chosen structure (library pages or
   §Application pages), and their `weight` ordering. Keep pages the site already has that hold real content.
 - Remove contributor and release material from site pages (list above) — check that it now lives in
@@ -93,7 +94,7 @@ three PostCSS packages instead, and say so in the report.
 **Commit `docs/package-lock.json`** — CI installs with `npm ci`, which refuses to run without it. Ignore the rest of
 what the build produces; add to the root `.gitignore` the lines it doesn't already cover:
 
-```
+```text
 node_modules/
 # Hugo build output
 /docs/public/
@@ -246,7 +247,7 @@ meant to go there.
 
 ### 4. Archetype (`docs/archetypes/default.md`)
 
-```
+```text
 +++
 date = '{{ .Date }}'
 draft = true
@@ -260,7 +261,7 @@ Docsy expects a landing page plus a docs section:
 
 - `content/en/_index.md` — the site landing page (project pitch, links to the docs and GitHub):
 
-```
+```text
 ---
 title: <Project Title>
 linkTitle: Home
@@ -287,7 +288,7 @@ linkTitle: Home
   next". For an application, whose overview has its own page: one paragraph and a "where to next" list linking the
   pages below — no second overview.
 
-```
+```text
 ---
 title: Documentation
 linkTitle: Documentation
@@ -300,7 +301,7 @@ description: >-
 - One page per package/major component (library) or per topic (application, §Application pages) under
   `content/en/docs/` (e.g. `content/en/docs/architecture.md`), each:
 
-```
+```text
 ---
 title: <Page Name>
 weight: 20
@@ -338,7 +339,7 @@ instead of describing endpoints by hand — mount the document into the site, li
 
 `content/en/docs/api.md`:
 
-```
+```text
 ---
 title: API reference
 weight: 50
@@ -364,7 +365,7 @@ management endpoints go on the operations page.
 
 `content/en/docs/changelog/_index.md`:
 
-```
+```text
 ---
 title: Changelog
 weight: 900
@@ -376,7 +377,7 @@ description: Notable changes in each release.
 
 `content/en/docs/contributing/_index.md`:
 
-```
+```text
 ---
 title: Contributing
 weight: 1000

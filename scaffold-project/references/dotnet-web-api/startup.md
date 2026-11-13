@@ -730,7 +730,7 @@ and the requirement serializes as an empty object.
 
 Verified output for the scaffold's two endpoints:
 
-```
+```text
 doc-level security: [{"Bearer": []}]
 GET /HealthCheck           security=[]                responses=[200]
 GET /HealthCheck/detailed  security=[{"Bearer": []}]  responses=[200, 401, 403]

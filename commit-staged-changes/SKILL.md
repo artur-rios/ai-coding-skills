@@ -27,6 +27,7 @@ reading the changes.
 - Files are already staged (`git add` done) and the user wants them committed.
 
 Skip / adapt if:
+
 - **Nothing is staged** — report it and stop; do NOT `git add` on the user's
   behalf unless they explicitly ask you to stage files too.
 - The user wants you to stage, amend, push, or open a PR — those are separate
@@ -156,7 +157,7 @@ subject) so the user can confirm what landed.
 
 ### Message template
 
-```
+```text
 type: concise lower-case summary under 50 chars
 
 Optional body explaining what changed and why, in the imperative

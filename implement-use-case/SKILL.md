@@ -32,6 +32,7 @@ would drift and you would have no way to tell which one the agent followed.
   change.
 
 Skip / adapt if:
+
 - The project has **no workflow documents**. Stop and say so (step 2). Do not
   invent a process.
 - The user names **several** use cases, a range, or a milestone — that is

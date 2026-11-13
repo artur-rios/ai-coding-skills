@@ -3,9 +3,15 @@
 # the catalog is, in the yggdrasil checkout:
 #   python3 scripts/pipeline_config.py describe ai-coding-skills <this repository's checkout>
 #
-# This repository has no checks: only its branch policy ran on GitHub, and Jenkins runs yggdrasil's common branch
-# policy for it. The old workflow also had a "Validate release version" step, which the common policy does not
-# know: a pull request from release/x.y.z into main must find its version in CHANGELOG.md. It is kept here.
+# The skills are Markdown, so the one check is `lint` (there is nothing to build): markdownlint, codespell and each
+# skill's front matter. Only the branch policy ran on GitHub, and Jenkins runs yggdrasil's common branch policy for
+# it. The old workflow also had a "Validate release version" step, which the common policy does not know: a pull
+# request from release/x.y.z into main must find its version in CHANGELOG.md. It is kept here.
+
+checks:
+  lint: # ci/lint.sh: markdownlint-cli2 (.markdownlint-cli2.jsonc), codespell (.codespellrc), skills' front matter
+    image: node:24.22.2-bookworm@sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40
+    run: ci/lint.sh
 
 # After yggdrasil's own branch policy (ci/branch-policy.sh says what it adds), in a small image from the root of the
 # pull request's head checkout.

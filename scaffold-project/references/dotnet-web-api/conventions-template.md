@@ -7,7 +7,7 @@ will outgrow this skill.
 
 ---
 
-```markdown
+````markdown
 # Conventions
 
 How a feature is built in this codebase. Read this before adding one.
@@ -180,4 +180,4 @@ Regenerate the OpenAPI document, or CI fails:
 ```bash
 python scripts/openapi.py
 ```
-```
+````

@@ -121,7 +121,7 @@ README update.
 The project needs workflow documents. The canonical layout is the one
 [generate-specs-from-brainstorm](generate-specs-from-brainstorm.md) produces:
 
-```
+```text
 <docs-root>/
 ├── initial/Workflow.md                              ← operational step-by-step
 └── requirements/

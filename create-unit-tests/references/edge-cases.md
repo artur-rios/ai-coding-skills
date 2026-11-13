@@ -27,7 +27,7 @@ Off-by-one and limit errors cluster here.
 
 - `null` / `None` / `nil` / `undefined` / an absent `Option` for each argument whose type allows it (and inside a
   collection) — skip what the type system already forbids.
-- Wrong type / unparseable string / `NaN`, `+Infinity`, `-Infinity`.
+- Wrong type / unparsable string / `NaN`, `+Infinity`, `-Infinity`.
 - Out-of-range enum value; negative where only non-negative is valid.
 - Malformed structured input (bad JSON, missing required field).
 

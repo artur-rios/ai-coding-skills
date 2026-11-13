@@ -51,7 +51,7 @@ unit layer here — there, the project's Testing Specification governs, always.
 
 Each test name has exactly three parts joined by underscores:
 
-```
+```text
 Given<PreconditionOrState>_When<ActionUnderTest>_Then<ExpectedOutcome>
 ```
 
@@ -64,6 +64,7 @@ Given<PreconditionOrState>_When<ActionUnderTest>_Then<ExpectedOutcome>
 Full example: `GivenEmptyCart_WhenCheckoutIsCalled_ThenThrowsInvalidOperation`.
 
 **Rules:**
+
 - Exactly three segments, each in the language's form — PascalCase identifiers joined
   by underscores in C#, or lowercase comma-separated clauses in a description string.
 - `Then` states one observable outcome (return value, thrown exception, state
@@ -251,7 +252,7 @@ Quick trigger list — expand with [references/edge-cases.md](references/edge-ca
 | Nulls | What if this argument / dependency / return is null? |
 | Empty | Empty string, empty collection, whitespace-only? |
 | Boundaries | 0, 1, max, max+1, negative, overflow? |
-| Types | Wrong type, unparseable string, NaN/Infinity? |
+| Types | Wrong type, unparsable string, NaN/Infinity? |
 | Duplicates & order | Repeated items, reversed / unsorted input? |
 | Exceptions | Is every `throw` path exercised? |
 | Dependencies | What if a mock throws, returns null, or times out? |

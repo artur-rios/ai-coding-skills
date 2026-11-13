@@ -27,7 +27,7 @@ derived from the actual staged diff:
 
 | Type | For staged changes that… |
 |---|---|
-| `feat` | add a feature | 
+| `feat` | add a feature |
 | `fix` | fix a bug |
 | `docs` | change documentation only |
 | `build` | change build/packaging/dependencies |
@@ -36,7 +36,7 @@ derived from the actual staged diff:
 
 **The 50/72 rule:**
 
-```
+```text
 type: concise lower-case summary under 50 chars
 
 Optional body explaining what and why, imperative mood, wrapped at

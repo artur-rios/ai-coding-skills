@@ -1,0 +1,16 @@
+// markdownlint-cli2's settings, read by ci/lint.sh (the `lint` check in yggdrasil.yml). Every rule of markdownlint is
+// on except the ones turned off below, each with its reason.
+{
+  "config": {
+    "MD013": false, // line length: paragraphs are one line each, or wrapped by hand at any width
+    "MD060": false, // table column style: the tables are written compact (`| a | b |`), not padded into aligned columns
+    // hard tabs: not in prose, but code blocks keep them where the language's formatter writes them (Go)
+    "MD010": { "code_blocks": false },
+    "MD033": false, // inline HTML: `<placeholder>` in angle brackets is the skills' convention for substitutions
+    "MD036": false, // emphasis as a heading: an italic paragraph is the exact question a skill asks the user
+    "MD038": false // spaces in code spans: a span quotes exact text, its spaces included (`: ` breaking YAML)
+  },
+  "globs": ["**/*.md"],
+  // Files a skill writes verbatim into another repository: their shape is that repository's, not this one's.
+  "ignores": ["**/templates/**"]
+}

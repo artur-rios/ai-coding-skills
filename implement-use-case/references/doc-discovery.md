@@ -15,7 +15,7 @@ governed by what these documents say.
 Search the repository for the two workflow documents and the four specification
 documents. The canonical layout produced by `generate-specs-from-brainstorm` is:
 
-```
+```text
 <docs-root>/
 ├── initial/
 │   ├── Brainstorm.md

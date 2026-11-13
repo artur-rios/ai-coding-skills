@@ -141,7 +141,7 @@ working tree is clean. Then start the next use case.
 
 One line per completed use case, as it completes:
 
-```
+```text
 UC-03 — Create order · PR #14 merged · issue #7 closed · 42 tests passed
 ```
 

@@ -28,7 +28,7 @@ It replaces the earlier `scaffold-dotnet-project` and `scaffold-dotnet-web-api` 
 
 ## The shared repository shape
 
-```
+```text
 docs/                                  .gitkeep unless the stack writes a docs site there
 src/                                   all production code
 tests/                                 all tests

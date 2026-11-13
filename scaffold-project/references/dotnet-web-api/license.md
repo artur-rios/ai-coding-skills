@@ -7,7 +7,7 @@ attribution clause are fixed to Artur Rios — do not substitute another name.
 For **MIT** or **AGPL**, write the standard text instead (never paraphrase a license); for **Custom
 Commercial**, write it from the answers to the follow-up questions.
 
-```
+```text
 Artur Rios Attribution License
 
 Copyright (c) <year> Artur Rios (https://artur-rios.tech)

@@ -10,7 +10,7 @@ Only when the user asked for a license and none exists. Write to `LICENSE` at th
 
 Not an SPDX license — write this text verbatim, filling only `<year>`:
 
-```
+```text
 Artur Rios Attribution License
 
 Copyright (c) <year> Artur Rios (https://artur-rios.tech)
@@ -56,7 +56,7 @@ templates below / your own knowledge of the standard text — never paraphrase a
 
 ## MIT
 
-```
+```text
 MIT License
 
 Copyright (c) <year> <author-name>

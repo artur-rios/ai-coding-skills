@@ -45,7 +45,7 @@ is also what keeps it consistent when
 
 Each test name has exactly three PascalCase segments joined by underscores:
 
-```
+```text
 Given<PreconditionOrState>_When<ActionUnderTest>_Then<ExpectedOutcome>
 ```
 

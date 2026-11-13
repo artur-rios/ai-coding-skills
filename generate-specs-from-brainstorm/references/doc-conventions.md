@@ -10,7 +10,7 @@ inside one another. `Brainstorm.md` lives **inside `initial/`** alongside the
 documents it produced, and `README.md`, `CHANGELOG.md` and `CONTRIBUTING.md` sit
 at the root, written together in Phase 3:
 
-```
+```text
 <project-root>/
 ├── README.md
 ├── CHANGELOG.md

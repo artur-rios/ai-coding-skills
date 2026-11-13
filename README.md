@@ -34,7 +34,7 @@ and what files it contains.
 
 ## Repository layout
 
-```
+```text
 .
 ├── README.md
 ├── CHANGELOG.md
@@ -130,11 +130,11 @@ The shape every skill follows, how to add or edit a skill, how to sync the skill
 branching model and the release process are described in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 The GitHub repository is a read-only mirror for the real, open-source code of ai-coding-skills. Its home is Forgejo, at
-https://git.techcraftsmen.net/artur-rios/ai-coding-skills. If you want to contribute, e-mail me at arturdev@duck.com.
+<https://git.techcraftsmen.net/artur-rios/ai-coding-skills>. If you want to contribute, e-mail me at <arturdev@duck.com>.
 
 ## Author
 
-Artur Rios · arturdev@duck.com
+Artur Rios · <arturdev@duck.com>
 
 ## Legal
 

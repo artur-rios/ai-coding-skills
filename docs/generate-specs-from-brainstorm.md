@@ -46,7 +46,7 @@ use [implement-use-case](implement-use-case.md).
 `initial/` and `requirements/` are siblings at the project root, and the brainstorm
 ends up inside `initial/` beside the documents it produced:
 
-```
+```text
 <project-root>/
 ├── README.md
 ├── CHANGELOG.md
