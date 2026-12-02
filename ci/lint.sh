@@ -17,7 +17,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # renovate: datasource=npm depName=markdownlint-cli2
-MARKDOWNLINT_CLI2_VERSION=0.24.0
+MARKDOWNLINT_CLI2_VERSION=0.24.2
 # renovate: datasource=pypi depName=codespell
 CODESPELL_VERSION=2.4.3
 CODESPELL_SHA256=cbe085e331227b37bb86ef8bddd08dc768c704ee9a07ca869852c093fa2793e2
