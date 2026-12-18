@@ -1,6 +1,6 @@
 ---
 name: scaffold-project
-description: Use when the user wants to create, scaffold, bootstrap or start a new project or repository from scratch in an empty or greenfield directory, in any stack — .NET (web API, NuGet library, console, worker, Blazor…), Spring Boot, Python, Node.js / TypeScript, React with shadcn/ui, Angular with spartan/ui, Rust, Flutter, or another one. Triggers on "scaffold a new project", "bootstrap a .NET web API", "create a NuGet library", "new dotnet API with the heimdall structure", "start a Spring Boot service", "new React app with shadcn", "set up a Rust crate", "create a Flutter app". Not for adding a project to an existing solution or repository — it stops if one is already there.
+description: Use when the user wants to create, scaffold, bootstrap or start a new project or repository from scratch in an empty or greenfield directory, in any stack — .NET (web API, NuGet library, console, worker, Blazor…), Spring Boot, Python, Node.js / TypeScript, React with shadcn/ui, Angular with spartan/ui, Rust, Flutter, or another one. Triggers on "scaffold a new project", "bootstrap a .NET web API", "create a NuGet library", "new dotnet API with the heimdall structure", "start a Spring Boot service", "new React app with shadcn", "set up a Rust crate", "create a Flutter app", or the foundation issue generate-specs-from-brainstorm leaves, in a repository holding only its documents. Not for adding a project to an existing solution or repository — it stops if one is already there.
 ---
 
 # Scaffold Project
@@ -24,19 +24,26 @@ stack.
 
 ## When to Use
 
-**Precondition: the target directory holds no project and none of the files this skill
-writes.** Check before asking anything (step 0).
+**Precondition: the target directory holds no project.** A file this skill writes that already
+exists is kept or overwritten only as the user says. The documents
+**generate-specs-from-brainstorm** leaves — `initial/`, `requirements/` and a root README,
+CHANGELOG and CONTRIBUTING — are accepted: that skill's foundation issue (M-01) hands the
+repository to this one. Check before asking anything (step 0).
 
 - The user asks to "scaffold / create / bootstrap / start a new project, app, API,
   library, service or repository".
 - A greenfield repository needs initializing, in any stack.
 - The user points at `heimdall-api` and asks for a new API with the same structure — the
   .NET layered Web API path.
+- The foundation issue from **generate-specs-from-brainstorm** is being worked on, in a
+  repository that holds only that skill's documents.
 
 Skip / adapt if:
 
 - The user is adding a project, package or module to an **existing** repository —
   follow that repository's own conventions instead.
+- The user has no specifications yet and wants them first — **generate-specs-from-brainstorm**
+  turns their notes into them, and its foundation issue comes back here.
 - The repository exists and the user only wants a piece of it: tests
   (**create-unit-tests**), a NuGet publish workflow (**create-nuget-publish-workflow**),
   a README and docs site (**generate-project-docs**), or project
@@ -118,15 +125,34 @@ find . -path ./.git -prune -o \( -name "*.sln" -o -name "*.slnx" -o -name "*.csp
   -o -name package.json -o -name pyproject.toml -o -name Cargo.toml -o -name pom.xml \
   -o -name "build.gradle*" -o -name pubspec.yaml -o -name go.mod \) -print
 git remote get-url origin
+git config user.name
+```
+
+PowerShell:
+
+```powershell
+Get-ChildItem -Force
+Get-ChildItem -Recurse -Force -File -Include *.sln,*.slnx,*.csproj,package.json,pyproject.toml,Cargo.toml,pom.xml,build.gradle*,pubspec.yaml,go.mod |
+  Where-Object FullName -notmatch '[\\/]\.git[\\/]'
+git remote get-url origin
+git config user.name
 ```
 
 - **A project manifest already exists** → not greenfield. Stop, say what you found, and
   point at *Skip / adapt if*.
+- **Only the documents of generate-specs-from-brainstorm** — `initial/`, `requirements/`, a
+  root `README.md`, `CHANGELOG.md` and `CONTRIBUTING.md` → proceed. Leave `initial/` and
+  `requirements/` untouched. For each of the three root documents, ask whether to **keep** it
+  — the scaffold's sections are then merged into it in step 6 — or **replace** it with the
+  template.
 - **Any file this skill writes already exists** (the shared files above, plus any the stack
   reference lists) → name each one and ask whether to overwrite or keep it, before the
   interview. Honour the answer per file; keeping an existing `LICENSE` also skips the
   license question.
 - **Empty, or only unrelated files** → proceed.
+
+`git config user.name` is **the author**: it sets the default license and copyright holder in
+step 3.
 
 Never overwrite silently. If the directory is not a git repository yet, note it: step 5 starts
 with `git init -b main` — the branch policy, the placeholder check in step 6 and `.gitignore` all
@@ -158,13 +184,25 @@ Ask these in one round, together with step 4's:
 
 | Question | Default |
 |---|---|
-| "What is the project called?" — in the stack's naming form (the reference says which: PascalCase for .NET, kebab-case for npm / Cargo, snake_case for Python and Dart packages) | — |
+| "What is the project called?" — in the stack's naming form (the reference says which: PascalCase for .NET, kebab-case for npm / Cargo / PyPI distribution names and Spring artifact ids, snake_case for Dart packages) | — |
 | "One sentence: what does it do?" | — |
-| "Which license? Artur Rios Attribution License, MIT, AGPL, or Custom Commercial." | Artur Rios Attribution License |
-| "Which GitHub owner/repo will this live in? (e.g. acme/order-service)" — **only when `git remote get-url origin` gave nothing**; otherwise parse it | — |
+| "Which license? Artur Rios Attribution License, MIT, AGPL, or Custom Commercial." | the Artur Rios Attribution License when the author (step 0) is Artur Rios; otherwise MIT, with the author as copyright holder |
+| "Which owner/repo will this live in, and on which host? (e.g. acme/order-service on GitHub)" — **only when `git remote get-url origin` gave nothing**; otherwise parse it | GitHub |
 
 For **Custom Commercial**, also ask the copyright holder, the license grant, and any
-additional restrictions or permissions.
+additional restrictions or permissions. If `git config user.name` is unset, ask for the
+copyright holder too.
+
+**The repository URL**, written `<repo-url>` in the references and `{{RepoUrl}}` in the
+templates, is `https://github.com/<owner>/<repo>`. When the remote's host is **not
+github.com** (a Forgejo, Gitea or GitLab server), say so and ask, in the same round, whether
+links use that host's URL form, `https://<host>/<owner>/<repo>`. The paths after it differ per
+forge:
+
+| Link | GitHub | Forgejo / Gitea | GitLab |
+|---|---|---|---|
+| A file on `main` (`{{LinkBase}}` for a packed README) | `<repo-url>/blob/main` | `<repo-url>/src/branch/main` | `<repo-url>/-/blob/main` |
+| The `develop` history (CHANGELOG's `[Unreleased]`) | `<repo-url>/commits/develop` | `<repo-url>/commits/branch/develop` | `<repo-url>/-/commits/develop` |
 
 ### 4. The stack's own questions
 
@@ -201,17 +239,24 @@ Then apply the reference's *Shape* section: move the code into `src/` and the te
    already present — and a comment header whose lines were all skipped.
 5. `.wakatime-project` — a single line: the repository name — the `<repo>` part of owner/repo,
    not the project name (`orders`, not `Acme.Orders`).
-6. `LICENSE` — `templates/LICENSE` verbatim with `__YEAR__` set to the current year for the
-   default license (the copyright holder and attribution clause stay Artur Rios — never
-   substitute another name); the standard text for MIT or AGPL v3 (never paraphrase a
-   license), with `Copyright (c) <year> <holder>` where the holder is the authors the stack
-   interview gave, else `git config user.name`; for Custom Commercial, a file written from the
-   follow-up answers.
+6. `LICENSE` — for the Artur Rios Attribution License, `templates/LICENSE` verbatim with
+   `__YEAR__` set to the current year (that license's copyright holder and attribution clause
+   stay Artur Rios — never substitute another name in its text); the standard text for MIT or
+   AGPL v3 (never paraphrase a license), with `Copyright (c) <year> <holder>` where the holder
+   is the authors the stack interview gave, else the author (`git config user.name`); for
+   Custom Commercial, a file written from the follow-up answers.
 7. `README.md` — from `templates/README.md`, with the stack reference's *README* fill-ins.
 8. `CHANGELOG.md` — from `templates/CHANGELOG.md`.
 9. `CONTRIBUTING.md` — from `templates/CONTRIBUTING.md`, with the stack reference's
    *CONTRIBUTING* fill-ins and the variant below.
 10. `.github/workflows/branch-policy.yml` — the variant below.
+
+A README, CHANGELOG or CONTRIBUTING from **generate-specs-from-brainstorm** that the user
+chose to keep in step 0 is merged into, not rewritten: keep its text and links, add the
+template's sections it lacks (README *Requirements* and *Usage*; CONTRIBUTING *Prerequisites*,
+*Build*, *Testing* and the branching variant), fill an existing section of the same name rather
+than adding a second one, and add "The initial project scaffold." under `## [Unreleased]` →
+`### Added` in the CHANGELOG.
 
 | Kind | Variant | Branch policy |
 |---|---|---|
@@ -232,6 +277,16 @@ generated files. No `{{…}}` or `__…__` placeholder may survive — over the 
 ```bash
 git ls-files -co --exclude-standard -z | xargs -0 grep -nIE '\{\{[A-Za-z]+\}\}|__[A-Z][A-Z_]*__'
 ```
+
+PowerShell — `Select-String` searches piped strings as text, so the paths go to `-LiteralPath`:
+
+```powershell
+Select-String -CaseSensitive -Pattern '\{\{[A-Za-z]+\}\}|__[A-Z][A-Z_]*__' -LiteralPath (
+  git ls-files -co --exclude-standard | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+```
+
+`Select-String` has no counterpart to grep's `-I`: it reads binary files too, so ignore a match it
+reports in one (an image, a font, `gradle-wrapper.jar`).
 
 The template placeholders are written without spaces (`{{Project}}`, `__VERSION_FILE__`), so
 GitHub Actions' `${{ github.… }}`, Angular's `{{ title }}` and JSX's `style={{…}}` don't match.
@@ -271,12 +326,20 @@ Tell the user:
   3. create the "Version tags" tag ruleset (creation, update, deletion), with the
      repository admin role allowed to bypass all three.
 
+  The branch-policy workflow and these rulesets are **GitHub-specific**. When the host is
+  another forge (Forgejo, Gitea, GitLab), say so instead of listing steps 2 and 3: the
+  equivalents are that host's branch protection on `develop` and `main` (and its protected
+  tags) and a branch-policy job in that forge's CI, which the user sets up.
+
 ## Quick Reference
 
 | Decision | Rule |
 |---|---|
 | Stack question | Only when the request doesn't name the stack. |
 | Kind question | Only when the request doesn't name the kind. |
+| Specs documents (generate-specs-from-brainstorm) | Accepted: `initial/` and `requirements/` untouched; README / CHANGELOG / CONTRIBUTING kept and merged into, or replaced — the user says which. |
+| License default | Artur Rios Attribution License when the author (`git config user.name`) is Artur Rios; otherwise MIT, with the author as holder. |
+| Repository URL | `https://github.com/<owner>/<repo>`; on another host, say so and confirm `https://<host>/<owner>/<repo>`. Rulesets and the branch-policy workflow are GitHub-specific. |
 | Order | Directory check → stack → kind → shared + stack questions in one round → generator → shape → shared files → verify → follow-ups → report. |
 | Layout | `src/`, `tests/`, `docs/` for every stack; tools are reconfigured, never the layout. |
 | Root files | README, CHANGELOG, CONTRIBUTING, LICENSE, `.wakatime-project`, `.editorconfig`, `.gitattributes`, `.gitignore`, branch policy. |
@@ -291,8 +354,12 @@ Tell the user:
 
 - **Asking for the technology when the user already named it.** It is the first thing the
   user notices, and it signals the request wasn't read.
-- **Scaffolding into a directory that already has a project or a README.** Step 0 exists to
-  catch that. Ask before overwriting anything.
+- **Scaffolding into a directory that already has a project, or over its README.** Step 0
+  exists to catch that. Ask before overwriting anything — including the documents
+  generate-specs-from-brainstorm left, which are kept and merged into unless the user says
+  to replace them.
+- **Defaulting to the Artur Rios Attribution License for someone else.** It is the default
+  only when the author is Artur Rios; anyone else's default is MIT under their own name.
 - **Letting the tool's layout win.** Tests in `src/test/java`, specs beside components, a
   Flutter `test/` folder — each one breaks the shape the user asked every repository to
   share. The stack reference shows the configuration that moves them.
@@ -302,7 +369,7 @@ Tell the user:
 - **Leaving template placeholders or guidance comments behind.** Grep for them (step 6).
 - **Writing build and test instructions into the README.** They belong in
   `CONTRIBUTING.md`; a library README that is packed into a package (NuGet, npm, PyPI) links
-  CHANGELOG and CONTRIBUTING by absolute GitHub URL, because relative links break on the
+  CHANGELOG and CONTRIBUTING by absolute repository URL, because relative links break on the
   registry's page.
 - **Picking the wrong branch-policy variant**, or leaving `__VERSION_FILE__` /
   `__VERSION_PATTERN__` in the library one — every release pull request then fails its

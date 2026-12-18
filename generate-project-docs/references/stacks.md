@@ -55,6 +55,11 @@ A `.csproj` ships a NuGet package when it **opts in** and is **not excluded**:
 | **Opts in** | An explicit `<PackageId>`, or `<IsPackable>true</IsPackable>`, or `<GeneratePackageOnBuild>true</GeneratePackageOnBuild>` |
 | **Excluded** | `<IsPackable>false</IsPackable>`; a test project (references `Microsoft.NET.Test.Sdk`); an executable (`<OutputType>Exe</OutputType>`) that has no `<PackageId>` |
 
+A project's signals are those in its csproj **together with the `Directory.Build.props` above it** — the
+nearest one, which MSBuild imports automatically, and any that one imports in turn. A property set there
+applies to every project below it, within any `Condition` it carries (`<IsPackable>false</IsPackable>` for a
+`tests/` folder, `<IsPackable>true</IsPackable>` for `src/`), and the csproj's own setting wins over it.
+
 An executable *with* a `<PackageId>` is legitimate — that is how .NET tools ship — so do not exclude it
 on `OutputType` alone.
 
@@ -63,10 +68,20 @@ Detect from the **repository root**, not just `src/` — not every repo has one:
 ```bash
 grep -rl -e "<PackageId>" -e "<IsPackable>true</IsPackable>" \
         -e "<GeneratePackageOnBuild>true</GeneratePackageOnBuild>" \
-        --include=*.csproj . | sort
+        --include=*.csproj --include=Directory.Build.props . | sort
 ```
 
-Then read each match and drop the ones the exclusion column catches.
+In PowerShell:
+
+```powershell
+Get-ChildItem -Recurse -Include *.csproj, Directory.Build.props |
+    Select-String -List -Pattern '<PackageId>', '<IsPackable>true</IsPackable>', '<GeneratePackageOnBuild>true</GeneratePackageOnBuild>' |
+    ForEach-Object Path | Sort-Object
+```
+
+Then resolve the matches: a `Directory.Build.props` match stands for every csproj below it. Read each
+project's csproj together with the `Directory.Build.props` above it, and drop the ones the exclusion column
+catches.
 
 **The package id** is the `<PackageId>` when set; otherwise it defaults to the assembly name, which
 defaults to the project file name. Read it — never infer it from the folder name.
@@ -105,9 +120,22 @@ used only when the site publishes a coverage report: it must write an HTML repor
 | Rust | [Rust](https://rustup.rs/) `<rust-version>` | `cargo build` | `cargo test` | `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` | `cargo llvm-cov --html --output-dir coverage && mkdir -p docs/coverage-report && cp -r coverage/html/. docs/coverage-report/` (needs `cargo-llvm-cov`) |
 | JVM | a JDK `<version>` | `./gradlew build -x test` / `./mvnw -DskipTests package` | `./gradlew test` / `./mvnw test` | the configured checker (Spotless, Checkstyle), if any | JaCoCo (configured below if absent): `./gradlew test jacocoTestReport && mkdir -p docs/coverage-report && cp -r build/reports/jacoco/test/html/. docs/coverage-report/`; Maven: `./mvnw verify`, then `cp -r target/site/jacoco/. docs/coverage-report/` |
 | Dart / Flutter | [Flutter](https://docs.flutter.dev/get-started/install) / [Dart](https://dart.dev/get-dart) `<sdk>` | `flutter build <platform>` / `dart compile` | `flutter test` / `dart test` | `flutter analyze` / `dart analyze`, `dart format --set-exit-if-changed .` | `flutter test --coverage` then `genhtml coverage/lcov.info -o docs/coverage-report` (`lcov` package) |
-| Go | [Go](https://go.dev/dl/) `<go directive>` | `go build ./...` | `go test ./...` | `go vet ./...`, `gofmt -l .` | `go test -coverprofile=coverage.out ./...` then `go tool cover -html=coverage.out -o docs/coverage-report/index.html` |
+| Go | [Go](https://go.dev/dl/) `<go directive>` | `go build ./...` | `go test ./...` | `go vet ./...`, `gofmt -l .` | `go test -coverprofile=coverage.out ./... && mkdir -p docs/coverage-report && go tool cover -html=coverage.out -o docs/coverage-report/index.html` (`go tool cover` does not create the folder) |
 
-Only the .NET row has optional helper toolsets to mention in Prerequisites:
+The coverage commands are written for bash, the shell the Pages workflow runs them in on `ubuntu-latest`. To run one
+locally in PowerShell, put each `&&`-joined command on its own line (or join them with `;`), and replace `mkdir -p` and
+`cp -r`:
+
+```powershell
+New-Item -ItemType Directory -Force docs/coverage-report | Out-Null
+# Rust: coverage/html/*; Gradle: build/reports/jacoco/test/html/*; Maven: target/site/jacoco/*
+Copy-Item -Recurse -Force coverage/html/* docs/coverage-report/
+```
+
+Quote Go's flag in PowerShell, which otherwise splits it at the dot: `go test "-coverprofile=coverage.out" ./...`.
+
+Only the .NET row has optional helper toolsets to mention in Prerequisites, and only in the author's own repositories
+(`references/identity.md`, *Helper toolsets*):
 [Dotnet Tools](https://github.com/artur-rios/dotnet-tools) and
 [Python Dotnet Tools](https://github.com/artur-rios/python-dotnet-tools).
 

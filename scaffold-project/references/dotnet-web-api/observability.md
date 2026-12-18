@@ -239,10 +239,11 @@ and so its variables are read from the process environment, not the `.env` file.
 aggregator can parse it; the file sink is partitioned by year/month via
 `Serilog.Sinks.Map` and rolls daily inside each partition.
 
-```csharp
-private const string LogDirectoryEnvironmentVariable = "<NAME>_LOG_DIRECTORY";
-private const string DefaultLogDirectory = "logs";
+A `Startup` member. `LogDirectoryEnvironmentVariable` (`<NAME>_LOG_DIRECTORY`) and
+`DefaultLogDirectory` (`logs`) are the constants already declared at the top of
+`Startup` (`startup.md`) — do not declare them again here (CS0102).
 
+```csharp
 private static void ConfigureLogging()
 {
     var logDirectory = Environment.GetEnvironmentVariable(LogDirectoryEnvironmentVariable)
@@ -262,3 +263,7 @@ private static void ConfigureLogging()
 
 `Builder.Host.UseSerilog()` immediately after, so the framework's own logging
 goes to the same place.
+
+Because it runs before the `.env` file is loaded, `<NAME>_LOG_DIRECTORY` belongs in
+the process environment — the shell, the launch profile, the container — and never
+in `Environments/.env.*`, where it would be read too late to matter.

@@ -5,7 +5,8 @@ Append these to the README **in this order**, each only when its condition holds
 **Links to `CHANGELOG.md`, `CONTRIBUTING.md` and `LICENSE`** depend on the kind (`SKILL.md`, *Library or
 application*):
 
-- **Library** — **absolute** GitHub URLs on `main`, `https://github.com/<owner>/<repo>/blob/main/<FILE>`. The README
+- **Library** — **absolute** GitHub URLs on the default branch (`SKILL.md` step 1),
+  `https://github.com/<owner>/<repo>/blob/<default-branch>/<FILE>`. The README
   is packed into the package and shown on the registry (nuget.org, npm, PyPI, crates.io, pub.dev), where a relative
   link resolves to nothing. The blocks below show this form.
 - **Application** — relative links, `./<FILE>`: the README is only read on GitHub and in clones.
@@ -23,7 +24,7 @@ Placed after the usage (library) or deploy (application) sections, before Change
 ```markdown
 ## Upgrading
 
-- From <X>.x to <Y>.0: [Upgrading from <X>.x to <Y>.0](https://github.com/<owner>/<repo>/blob/main/CHANGELOG.md#upgrading-from-<x>x-to-<y>0)
+- From <X>.x to <Y>.0: [Upgrading from <X>.x to <Y>.0](https://github.com/<owner>/<repo>/blob/<default-branch>/CHANGELOG.md#upgrading-from-<x>x-to-<y>0)
 ```
 
 ## Changelog — always include
@@ -31,7 +32,7 @@ Placed after the usage (library) or deploy (application) sections, before Change
 ```markdown
 ## Changelog
 
-Notable changes in each release are recorded in [CHANGELOG.md](https://github.com/<owner>/<repo>/blob/main/CHANGELOG.md). Releases follow
+Notable changes in each release are recorded in [CHANGELOG.md](https://github.com/<owner>/<repo>/blob/<default-branch>/CHANGELOG.md). Releases follow
 [Semantic Versioning](https://semver.org/).
 ```
 
@@ -41,7 +42,7 @@ Notable changes in each release are recorded in [CHANGELOG.md](https://github.co
 ## Contributing
 
 Building from source, running the tests, the branching model and the release process are described in
-[CONTRIBUTING.md](https://github.com/<owner>/<repo>/blob/main/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/<owner>/<repo>/blob/<default-branch>/CONTRIBUTING.md).
 ```
 
 ## Legal — include only if a license exists or was just created
@@ -49,12 +50,13 @@ Building from source, running the tests, the branching model and the release pro
 Adapt the block and the badge to the license the repository actually has. Links follow the same rule as the
 Changelog and Contributing ones: absolute for a library, relative for an application.
 
-For the **Artur Rios Attribution License** (the default; its `LICENSE` starts with that title):
+For the **Artur Rios Attribution License** (the default when the author is Artur Rios; its `LICENSE` starts with that
+title):
 
 ```markdown
 ## Legal Details
 
-This project is licensed under the [Artur Rios Attribution License](https://github.com/<owner>/<repo>/blob/main/LICENSE). It is free and open source: you may view, use, fork, modify, and extend it, provided you credit the author, Artur Rios, with a link to [artur-rios.tech](https://artur-rios.tech) or [github.com/artur-rios](https://github.com/artur-rios).
+This project is licensed under the [Artur Rios Attribution License](https://github.com/<owner>/<repo>/blob/<default-branch>/LICENSE). It is free and open source: you may view, use, fork, modify, and extend it, provided you credit the author, Artur Rios, with a link to [artur-rios.tech](https://artur-rios.tech) or [github.com/artur-rios](https://github.com/artur-rios).
 ```
 
 For a standard license, name it with its Wikipedia link:
@@ -62,7 +64,7 @@ For a standard license, name it with its Wikipedia link:
 ```markdown
 ## Legal Details
 
-This project is licensed under the [MIT License](https://en.wikipedia.org/wiki/MIT_License). A copy of the license is available at [LICENSE](https://github.com/<owner>/<repo>/blob/main/LICENSE) in the repository.
+This project is licensed under the [MIT License](https://en.wikipedia.org/wiki/MIT_License). A copy of the license is available at [LICENSE](https://github.com/<owner>/<repo>/blob/<default-branch>/LICENSE) in the repository.
 ```
 
 Common variants:

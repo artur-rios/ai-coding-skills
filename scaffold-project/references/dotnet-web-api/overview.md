@@ -235,17 +235,20 @@ called? (PascalCase, e.g. `Heimdall`)"; there is no separate solution name.
 | "Environment variable prefix?" | the name, upper-cased |
 | "PostgreSQL schema name?" | the name, lower-cased |
 
-The GitHub owner/repo is needed for the README badges and the docs site base URL — parse it from the
-remote, or it was the shared repository question. For the default **Artur Rios Attribution License**,
-`LICENSE` is the fixed text in `references/dotnet-web-api/license.md`. For **Custom Commercial**,
-write `LICENSE` from the shared follow-up answers.
+The repository URL (`<repo-url>`, and the forge's link forms, from `SKILL.md` step 3) is needed for
+the README badges, the CHANGELOG links and the docs site — parse it from the remote, or it was the
+shared repository question. The license default follows the author: the **Artur Rios Attribution
+License** (the fixed text in `references/dotnet-web-api/license.md`) only when the author is Artur
+Rios, otherwise **MIT** with the author as holder — `license.md` has both. For **Custom
+Commercial**, write `LICENSE` from the shared follow-up answers.
 
 ### 2. Resolve package versions
 
 Read `references/dotnet-web-api/packages.md` and follow it. It queries nuget.org, applies the
-runtime-versioning rule for `Microsoft.*` packages, and produces
-`Directory.Packages.props`. **Stop and report** if any package resolves to
-nothing rather than guessing a version.
+runtime-versioning rules — the `Microsoft.*` packages and the third-party ones that
+version with .NET stay on major 10 — and produces `Directory.Packages.props`, then
+restores as a safety net, stepping a package down on NU1202 / NU1109 / NU1605.
+**Stop and report** if any package resolves to nothing rather than guessing a version.
 
 ### 2b. Verify the library surface against what actually restored
 
@@ -253,17 +256,34 @@ The reference files were written against one set of versions; step 2 resolved
 whatever is current. **Before writing any code that calls these libraries**, read
 the public surface out of the restored packages' XML documentation:
 
-```bash
-for p in ArturRios.Mediator ArturRios.Util.WebApi ArturRios.Data.Relational.Core ArturRios.Util.Test; do
-  v=$(grep -oP "Include=\"$p\" Version=\"\K[^\"]+" Directory.Packages.props)
-  echo "== $p $v"
-  grep -o 'name="[TMP]:[^"]*"' ~/.nuget/packages/${p,,}/$v/lib/net10.0/*.xml | sed 's/name="//;s/"$//' | sort -u
-done
+```python
+import pathlib, re, subprocess
+
+props = pathlib.Path("Directory.Packages.props").read_text(encoding="utf-8")
+listing = subprocess.run(["dotnet", "nuget", "locals", "global-packages", "--list"],
+                         capture_output=True, text=True, check=True).stdout
+cache = pathlib.Path(listing.split(":", 1)[1].strip())  # "global-packages: <path>"
+
+for package in ["ArturRios.Mediator", "ArturRios.Util.WebApi", "ArturRios.Data.Relational.Core", "ArturRios.Util.Test"]:
+    version = re.search(rf'Include="{re.escape(package)}" Version="([^"]+)"', props).group(1)
+    print(f"== {package} {version}")
+    names = set()
+    for xml in (cache / package.lower() / version / "lib" / "net10.0").glob("*.xml"):
+        names.update(re.findall(r'name="([TMP]:[^"]*)"', xml.read_text(encoding="utf-8")))
+    print("\n".join(sorted(names)))
 ```
 
-Read the version `Directory.Packages.props` resolved, not `*/`: the package cache
-keeps every version ever restored on the machine, and an older one lists types the
-resolved version no longer has.
+Run it with `python` from the repository root, after the restore `packages.md` calls
+for — which needs the projects, so run this check once step 3 has created them and
+before step 4 writes any code. Save it outside the repository, or pipe it in (`python - <<'EOF' … EOF` in a
+POSIX shell, `@' … '@ | python -` in PowerShell). It is Python rather than shell so
+it runs unchanged on every OS: the package cache is wherever
+`dotnet nuget locals global-packages --list` says (`NUGET_PACKAGES` moves it, and on
+Windows it is under `%USERPROFILE%`), not necessarily `~/.nuget/packages`.
+
+Read the version `Directory.Packages.props` resolved, not every version folder: the
+package cache keeps every version ever restored on the machine, and an older one
+lists types the resolved version no longer has.
 
 These have moved across major versions and will not fail until compile time, or —
 worse — until run time:
@@ -340,9 +360,9 @@ unit test and functional test, and the Given-When-Then naming rule.
 - `references/dotnet-web-api/docker.md` — `Dockerfile`, `docker-compose.yml`,
   `docker/entrypoint.sh`, `docker/{local,development,production}.env.example`.
   **Only `.example` files.**
+- `references/dotnet-web-api/packages.md` — `.config/dotnet-tools.json`.
 - `references/dotnet-web-api/tooling.md` — `scripts/migrations.py`, `scripts/coverage.py`,
   `scripts/openapi.py`, `scripts/vulnerabilities.py`, the `OpenApiGen` tool,
-  `.config/dotnet-tools.json`,
   `.github/workflows/{tests,check-openapi,build-docs,branch-policy}.yml`, the
   Hugo/Docsy site under `docs/`, and the `api-client/` `.http` + Bruno
   collections.
@@ -388,10 +408,14 @@ Then the tooling, which has its own failure modes and none of them surface in a
 `dotnet build`:
 
 ```bash
-python3 -m unittest discover -s scripts -p "test_*.py"
-python3 scripts/vulnerabilities.py
-python3 scripts/openapi.py && python3 scripts/openapi.py --check
+python -m unittest discover -s scripts -p "test_*.py"
+python scripts/vulnerabilities.py
+python scripts/openapi.py
+python scripts/openapi.py --check
 ```
+
+`python` throughout this reference; on Windows the launcher is `py` where `python`
+is not on the path, and on a Linux or macOS machine without a `python` alias, `python3`.
 
 and, with Docker up, the image — **build it and run it**, because a successful
 build proves nothing about the entrypoint or the migrations bundle:
@@ -401,7 +425,7 @@ docker build -t <name>-api:scaffold .
 ```
 
 Beware: piping a build into `tail` swallows its exit code. Redirect to a file and
-check `$?`, or the failure reads as success.
+check `$?` (PowerShell: `$LASTEXITCODE`), or the failure reads as success.
 
 To run it, start a PostgreSQL container on a shared network, then the image with
 `<NAME>_DATA_DATABASETYPE=PostgreSql`, `<NAME>_DATA_CONNECTIONSTRING`

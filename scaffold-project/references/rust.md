@@ -33,7 +33,8 @@ cargo init --name <crate-name> --bin --vcs none --edition <edition>     # librar
   `println!("Hello, world!")`; a library's `add` function and its test are deleted, leaving an empty
   `lib.rs` with a crate doc comment (`//! <description>`).
 - `Cargo.toml` `[package]`: `version = "0.1.0"`, `description`, `license` (SPDX — `"MIT"`,
-  `"AGPL-3.0-only"`) or, for the default and Custom Commercial licenses, `license-file = "LICENSE"`,
+  `"AGPL-3.0-only"`) or, for the Artur Rios Attribution and Custom Commercial licenses,
+  `license-file = "LICENSE"`,
   `repository`, `readme = "README.md"`, and for a library `keywords` / `categories`. Add
   `rust-version` with the toolchain's major.minor (`rustc --version` 1.97.1 → `"1.97"`) as the
   minimum supported Rust version.
@@ -43,10 +44,10 @@ cargo init --name <crate-name> --bin --vcs none --edition <edition>     # librar
 ## README fill-ins
 
 - **Requirements:** `- Rust <rust-version> or later`.
-- **Usage:** a binary → `cargo install --git https://github.com/<owner>/<repo>` (or `cargo install
-  <crate>` once published); a library → `cargo add <crate>` once published, `cargo add --git
-  https://github.com/<owner>/<repo>` until then, and `{{LinkBase}}` is the absolute
-  GitHub URL because crates.io renders the README.
+- **Usage:** a binary → `cargo install --git <repo-url>` (or `cargo install <crate>` once
+  published); a library → `cargo add <crate>` once published, `cargo add --git <repo-url>` until
+  then, and `{{LinkBase}}` is the absolute file-link base from step 3 of `SKILL.md` because
+  crates.io renders the README.
 
 ## CONTRIBUTING fill-ins
 
@@ -60,10 +61,15 @@ cargo init --name <crate-name> --bin --vcs none --edition <edition>     # librar
   (`given_some_condition_when_some_action_then_some_output`).
 
   ```bash
-  cargo test --lib --bins      # unit
+  cargo test --lib             # unit
   cargo test --tests           # unit + integration
   ```
   ````
+
+  The unit line depends on the kind: `cargo test --lib` for a library crate, `cargo test --bins` for a
+  binary, `cargo test --lib --bins` for a crate with both — `--lib` fails on a crate with no library.
+  Keep `cargo test --tests` for unit + integration; do not offer `cargo test --test '*'` for the
+  integration tests alone, which fails while `tests/` is empty.
 
 - **VersionFile** (library): ``the `version` in `Cargo.toml` ``
 

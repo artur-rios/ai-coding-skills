@@ -61,8 +61,12 @@ Everything else on the checklists is a question.
 
 ### Workflow
 
-- [ ] Version control host and repository (GitHub, GitLab, …).
-- [ ] Issue / work tracking (project board, issue tracker, none).
+- [ ] Version control host and repository URL (GitHub, GitLab, …) — fills
+      `{{tracker}}` in `templates/Workflow.md`.
+- [ ] Issue / work tracking, and how an issue's stage is recorded: the Status
+      field of a named project board, existing labels, or none (issues are only
+      open or closed) — fills `{{status mechanism}}`. Never pick a board or a
+      label the user did not name.
 - [ ] Branch naming convention, if the user has one.
 - [ ] Whether pull requests and human review are required before merge.
 - [ ] Which stage transitions an agent may perform unattended, and which need
@@ -72,7 +76,9 @@ Everything else on the checklists is a question.
 If the brainstorm is silent on all of these, ask once whether to adopt the
 template's default flow (one unit of work = one branch = one issue = one pull
 request, branched from and merged into `develop`, human review required, agent
-pauses at every stage boundary) rather than asking six separate questions.
+pauses at every stage boundary) rather than asking six separate questions. The
+host and the status mechanism are still asked: the default flow does not choose
+a tracker or a board.
 
 ### Business Rules
 
@@ -189,6 +195,9 @@ first thing that breaks their trust in the rest of the file.
 - [ ] Whether to create the milestones and issues on GitHub now, or leave the
       README roadmap as a plan the user creates later.
 - [ ] The target repository, if the working directory has no GitHub remote.
+- [ ] Whether `initial/` and `requirements/` are committed and pushed to the
+      default branch — issue bodies link to them by absolute URL, and the links
+      resolve only once they are (see `github-backlog.md` §3).
 - [ ] Which existing labels to apply, if the user wants labels at all. Do not
       invent a label taxonomy.
 - [ ] Real due dates, only if the user volunteers them. Never derive a date from

@@ -38,6 +38,11 @@ find . \( -name node_modules -o -name .git \) -prune -o \
           -o -name "Use Case Specification Document.md" \) -print
 ```
 
+```powershell
+Get-ChildItem -Recurse -File -Include 'Development Workflow Document.md','Workflow.md','Use Case Specification Document.md' |
+  Where-Object FullName -notmatch '[\\/](node_modules|\.git)[\\/]'
+```
+
 If the repository uses different file names for the same documents, match on
 content: a normative process document defines a status lifecycle and a Definition
 of Done; a use case specification defines actors and numbered use cases.
@@ -91,14 +96,14 @@ document. Look for it before reading a base branch out of the documents:
 | A branching section | `CONTRIBUTING.md` — "Branching model", "Branches", "Branching and pull requests" |
 | A branch policy workflow | `.github/workflows/branch-policy.yml` — the prefixes it accepts into each base |
 | An integration branch | `git ls-remote --heads origin develop` |
-| Rulesets | `gh api repos/{owner}/{repo}/rulesets`, and `gh api repos/{owner}/{repo}/rules/branches/develop` for what applies to it |
+| Rulesets | `gh api "repos/{owner}/{repo}/rulesets"`, and `gh api "repos/{owner}/{repo}/rules/branches/develop"` for what applies to it |
 
 The common model: `develop` is the integration branch; work branches are cut from
 an up-to-date `develop` as `feature/<name>` (a use case is `feature/uc-##-name`, or
 whatever pattern the documents give) or `fix/<name>` for a fix, and their pull
 requests target `develop`. `main` accepts only `release/<version>` pull requests,
-which the repository owner cuts and merges. **A use case pull request never targets
-`main`.**
+which the repository owner cuts and merges. **In this model, a use case pull request
+never targets `main`.**
 
 When the model is enforced:
 
@@ -115,7 +120,9 @@ When the model is enforced:
   `feature/` and `fix/` into `develop` needs the user's answer.
 
 When the repository enforces nothing — no branching section, no branch policy, no
-`develop`, no rulesets — the base branch the documents name stands.
+`develop`, no rulesets — the base branch the documents name stands. "Never `main`"
+applies only where `main` takes release pull requests alone; a repository without
+`develop` may integrate on `main`.
 
 ## 4. Extract the project's parameters
 
@@ -125,20 +132,29 @@ where, so the user can correct a misreading before any work starts.
 | Parameter | Read from |
 | --- | --- |
 | Unit-of-work name and ID prefix (`UC`, ticket, story) | Development Workflow §Purpose, Use Case Specification |
-| Branch naming pattern | Development Workflow §Step 1 |
-| Base branch | Development Workflow §Step 1 — overridden by the enforced branching model, see §3 |
+| Branch naming pattern | Development Workflow — the step that creates the branch |
+| Base branch | Development Workflow — the step that creates the branch; overridden by the enforced branching model, see §3 |
 | Enforced branching model | `CONTRIBUTING.md`, `.github/workflows/branch-policy.yml`, the remote's branches and rulesets — see §3 |
 | Status lifecycle and its column names | Development Workflow §Issue status lifecycle |
 | Which transition may be made unattended | `Workflow.md` §The golden rule |
-| Issue tracker and how issues are located | Development Workflow, `Workflow.md` |
+| Who approves, merges, and deletes branches | `Workflow.md` §The golden rule, Development Workflow §Human review and merge |
+| Issue tracker and how issues are located | `Workflow.md` §Tracker, Development Workflow §Issue status lifecycle |
+| Status mechanism — how a stage is recorded on the issue | The same sections: a project board's Status field, labels, or *none* |
 | Test command(s) and how suites are separated | Testing Specification §Running the suites |
 | Definition of Done checklist | Development Workflow §Definition of Done |
-| Pull request target and description convention | Development Workflow §Step 6 |
+| Pull request target and description convention | Development Workflow — the step that opens the pull request |
 | Whether the backlog is mirrored in the root `README.md`, and how it marks done | The repository's `README.md` — see [readme-tracking.md](readme-tracking.md) §1 |
 | Whether a `CHANGELOG.md` with a `## [Unreleased]` section exists, and its phrasing | The repository's `CHANGELOG.md` and `CONTRIBUTING.md` — see [changelog-entry.md](changelog-entry.md) §1 |
 
 **If a parameter is undefined in the documents, ask.** A branch pattern nobody
 wrote down is not a branch pattern you get to choose.
+
+Every "move the issue to …" step follows the **status mechanism**: set the board
+field or swap the label it names. When it is *none* — issues are only open or
+closed — those moves record nothing, and the only tracker action is closing the
+issue once its pull request has merged. Close it explicitly (`gh issue close <n>` on
+GitHub): a closing keyword in the pull request closes the issue only when the pull
+request targets the repository's default branch.
 
 The README and CHANGELOG checks are the exceptions to "read it from the
 documents": neither file is a workflow document, and the absence of tracking or of

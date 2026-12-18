@@ -56,9 +56,10 @@ uv add --dev pytest ruff
   ```
 
 - Fill the `[project]` metadata the generator left blank: `license` (an SPDX expression —
-  `"MIT"`, `"AGPL-3.0-only"` — or, for the default and Custom Commercial licenses,
+  `"MIT"`, `"AGPL-3.0-only"` — or, for the Artur Rios Attribution and Custom Commercial licenses,
   `license-files = ["LICENSE"]`), `authors` from `git config user.name` / `user.email`, the starting
-  `version = "0.1.0"`, and `[project.urls]` `Repository` and `Changelog` (absolute GitHub URLs). A
+  `version = "0.1.0"`, and `[project.urls]` `Repository` (`<repo-url>`) and `Changelog` (the CHANGELOG under the file-link base
+  from step 3 of `SKILL.md`). A
   library adds `keywords` and `readme = "README.md"`.
 - Keep the generator's `main()` / `hello()` stub only as the minimal entry point the console script
   needs; strip any sample text beyond it.
@@ -69,10 +70,10 @@ uv add --dev pytest ruff
 ## README fill-ins
 
 - **Requirements:** `- Python <version> or later`.
-- **Usage:** an application → `uvx --from git+https://github.com/<owner>/<repo> <distribution-name>`
-  or `uv run <distribution-name>` from a clone; a library → `pip install <distribution-name>`
+- **Usage:** an application → `uvx --from git+<repo-url> <distribution-name>` or
+  `uv run <distribution-name>` from a clone; a library → `pip install <distribution-name>`
   (`uv add <distribution-name>`). A library's README is rendered on PyPI, so `{{LinkBase}}` is the
-  absolute GitHub URL.
+  absolute file-link base from step 3 of `SKILL.md`.
 
 ## CONTRIBUTING fill-ins
 

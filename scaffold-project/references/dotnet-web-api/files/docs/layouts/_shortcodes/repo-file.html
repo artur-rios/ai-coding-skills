@@ -2,12 +2,15 @@
   Renders a Markdown file from the repository root (CHANGELOG.md, CONTRIBUTING.md)
   so the site shows it without keeping a copy. hugo.toml mounts each file under
   assets/repo/. The file's own H1 is dropped (the page has a title) and relative
-  links are pointed at the file on GitHub.
+  links are pointed at the file in the repository: under params.repo_file_base (the
+  forge's file-link base, e.g. <repo-url>/blob/main on GitHub, /src/branch/main on
+  Forgejo and Gitea, /-/blob/main on GitLab), else GitHub's /blob/<github_branch>.
 */ -}}
 {{- $name := .Get 0 -}}
 {{- with resources.Get (path.Join "repo" $name) -}}
   {{- $text := replaceRE `^\x{FEFF}?# [^\n]*\n+` "" .Content -}}
-  {{- $base := printf "%s/blob/%s/" site.Params.github_repo site.Params.github_branch -}}
+  {{- $base := site.Params.repo_file_base | default (printf "%s/blob/%s" site.Params.github_repo site.Params.github_branch) -}}
+  {{- $base = printf "%s/" (strings.TrimSuffix "/" $base) -}}
   {{- $text = replaceRE `\]\((?:\./)?([^)/#:][^):]*)\)` (printf "](%s$1)" $base) $text -}}
   {{- $.Page.RenderString (dict "display" "block") $text -}}
 {{- else -}}

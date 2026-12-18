@@ -23,10 +23,12 @@ push the outstanding tags - either one at a time, or all at once.
 
 Or use subcommands:
 
-    python scripts/release.py list
-    python scripts/release.py bump    <project> {patch|minor|major}
-    python scripts/release.py tag     <project>
-    python scripts/release.py push    <project>
+    python3 scripts/release.py list
+    python3 scripts/release.py bump    <project> {patch|minor|major}
+    python3 scripts/release.py tag     <project>
+    python3 scripts/release.py push    <project>
+
+On Windows, run ``py scripts/release.py`` instead of ``python3 scripts/release.py``.
 
 ``<project>`` may be the full PackageId (``MyLib.Core``) or its short suffix
 (``Core`` - case-insensitive).
@@ -74,12 +76,21 @@ class Package:
     def deferred(self) -> bool:
         return self.package_id in DEFERRED
 
+    def version_or_none(self) -> str | None:
+        """The current <Version> from disk, or None when the csproj has none."""
+        match = VERSION_RE.search(read_csproj(self.csproj))
+        return match.group(1) if match else None
+
     def read_version(self) -> str:
         """Read the current <Version> from disk (the committed/working value)."""
-        match = VERSION_RE.search(self.csproj.read_text(encoding="utf-8"))
-        if not match:
-            fail(f"No <Version> element found in {rel(self.csproj)}")
-        return match.group(1)
+        version = self.version_or_none()
+        if version is None:
+            fail(
+                f"No <Version> element found in {rel(self.csproj)}. This script edits "
+                "<Version> in the csproj; a version set elsewhere (Directory.Build.props, "
+                "<VersionPrefix>, MinVer, Nerdbank.GitVersioning) is not supported."
+            )
+        return version
 
     def tag_for(self, version: str) -> str:
         return f"{self.package_id}@{version}"
@@ -115,6 +126,13 @@ def rel(path: Path) -> str:
         return str(path)
 
 
+def read_csproj(path: Path) -> str:
+    # newline="" keeps the file's own line endings (CRLF or LF), so a bump
+    # rewrites only the <Version> line.
+    with open(path, encoding="utf-8", newline="") as f:
+        return f.read()
+
+
 def git(*args: str, capture: bool = False, check: bool = True) -> str:
     result = subprocess.run(
         ["git", *args],
@@ -143,7 +161,7 @@ def confirm(prompt: str, assume_yes: bool) -> bool:
 def discover() -> list[Package]:
     packages: list[Package] = []
     for csproj in sorted(SRC_DIR.glob("*/*.csproj")):
-        text = csproj.read_text(encoding="utf-8")
+        text = read_csproj(csproj)
         id_match = PACKAGE_ID_RE.search(text)
         if not id_match:
             continue  # not a packable project (e.g. no PackageId)
@@ -194,11 +212,12 @@ def bump_version(version: str, part: str) -> str:
 
 
 def write_version(csproj: Path, new_version: str) -> None:
-    text = csproj.read_text(encoding="utf-8")
+    text = read_csproj(csproj)
     new_text, count = VERSION_RE.subn(f"<Version>{new_version}</Version>", text, count=1)
     if count != 1:
         fail(f"Could not update <Version> in {rel(csproj)}")
-    csproj.write_text(new_text, encoding="utf-8")
+    with open(csproj, "w", encoding="utf-8", newline="") as f:
+        f.write(new_text)
 
 
 # --------------------------------------------------------------------------- #
@@ -228,7 +247,8 @@ def require_main() -> None:
     if branch != RELEASE_BRANCH:
         fail(
             f"tags are created on '{RELEASE_BRANCH}', but you are on '{branch}'. "
-            f"Merge the release/* pull request, then `git switch {RELEASE_BRANCH} && git pull`."
+            f"Merge the release/* pull request, then run `git switch {RELEASE_BRANCH}` "
+            "and `git pull`."
         )
     git("fetch", "--no-tags", "origin", RELEASE_BRANCH)
     if not commit_on_origin_main("HEAD"):
@@ -340,7 +360,11 @@ def do_tag_all(packages: list[Package], *, assume_yes: bool) -> None:
         if pkg.deferred:
             print(f"  skip    {pkg.package_id} (deferred - not publishable)")
             continue
-        tag = pkg.tag_for(pkg.read_version())
+        version = pkg.version_or_none()
+        if version is None:
+            print(f"  skip    {pkg.package_id} (no <Version> in {rel(pkg.csproj)})")
+            continue
+        tag = pkg.tag_for(version)
         if tag_exists(tag):
             print(f"  skip    {tag} (tag already exists)")
         elif path_is_dirty(pkg.csproj):
@@ -443,7 +467,8 @@ def print_packages(packages: list[Package]) -> None:
     width = max(len(p.package_id) for p in packages)
     for i, pkg in enumerate(packages, start=1):
         suffix = "  [deferred - not publishable]" if pkg.deferred else ""
-        print(f"  {i:>2}) {pkg.package_id:<{width}}  {pkg.read_version()}{suffix}")
+        version = pkg.version_or_none() or f"(no <Version> in {rel(pkg.csproj)})"
+        print(f"  {i:>2}) {pkg.package_id:<{width}}  {version}{suffix}")
 
 
 # --------------------------------------------------------------------------- #

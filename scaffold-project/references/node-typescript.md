@@ -29,8 +29,8 @@ npm install --save-dev tsx        # application only: runs src/ directly in deve
 ```
 
 Then write `package.json` fields over the generated ones — `name`, `version: "0.1.0"`,
-`description`, `license` (SPDX id, or `"SEE LICENSE IN LICENSE"` for the default and Custom
-Commercial licenses), `author` (from git), `repository`, `type: "module"`,
+`description`, `license` (SPDX id, or `"SEE LICENSE IN LICENSE"` for the Artur Rios Attribution and
+Custom Commercial licenses), `author` (from git), `repository`, `type: "module"`,
 `engines: { "node": ">=<major>" }`, and the scripts:
 
 | Script | Application | Library |
@@ -59,11 +59,15 @@ A library also gets `"main": "./dist/index.js"`, `"types": "./dist/index.d.ts"`,
       "esModuleInterop": true,
       "skipLibCheck": true,
       "forceConsistentCasingInFileNames": true,
+      "types": ["node"],
       "noEmit": true
     },
     "include": ["src", "tests"]
   }
   ```
+
+  `types` is required: TypeScript 6 and later default it to `[]`, so without it `@types/node` is never
+  loaded and the first `process` fails with TS2591.
 
 - `tsconfig.build.json` — what ships, `src/` only:
 
@@ -96,8 +100,8 @@ A library also gets `"main": "./dist/index.js"`, `"types": "./dist/index.d.ts"`,
 ## README fill-ins
 
 - **Requirements:** `- Node.js <major> or later`.
-- **Usage:** a library → `npm install <package>`, and `{{LinkBase}}` is the absolute GitHub URL
-  (npm renders the README); an application → `npx <package>` if it is published, otherwise
+- **Usage:** a library → `npm install <package>`, and `{{LinkBase}}` is the absolute file-link base
+  from step 3 of `SKILL.md` (npm renders the README); an application → `npx <package>` if it is published, otherwise
   `npm ci && npm run build && npm start` from a clone.
 
 ## CONTRIBUTING fill-ins

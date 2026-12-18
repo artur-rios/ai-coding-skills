@@ -11,6 +11,17 @@ Substitutions:
   {{branch pattern}}    e.g. feature/uc-##-use-case-name
   {{branch pattern example}}  a filled-in instance, e.g. feature/uc-01-create-order
   {{test command}}      the project's test invocation
+  {{tracker}}           where the issues live: the host and the repository URL,
+                        e.g. GitHub, https://github.com/acme/ordering-api
+  {{status mechanism}}  how an issue's stage is recorded, from the Phase 1
+                        answers — e.g. "the Status field of the Projects board
+                        Ordering API", "the existing labels in-progress and
+                        testing", or "none: issues are only open/closed; In
+                        Progress and Testing are not recorded in the tracker"
+
+Never choose a board, a label or a field the user did not name. With "none",
+every "move the issue to …" below records nothing, and closing the issue in
+Step 8 is the only tracker action — the Tracker section says so.
 
 Branches are cut from `develop`, the integration branch, and pull requests target
 `develop`; `main` only receives release branches (see CONTRIBUTING.md). Change a
@@ -32,6 +43,15 @@ this document is the operational form an implementer follows step by step.
 Work starts when a {{unit of work}} is named by its identifier, e.g. `{{UNIT}}-03`.
 If the identifier is missing or ambiguous, ask which one before doing anything
 else. One pass handles exactly **one** {{unit of work}}.
+
+## Tracker
+
+- **Tracker:** {{tracker}}
+- **Status mechanism:** {{status mechanism}}
+
+Every "move the issue to …" below means: record that stage with the status mechanism.
+When the mechanism is *none*, those moves are not recorded anywhere, and the only
+tracker action is closing the issue at the end.
 
 ## The golden rule: pause at every stage boundary
 
@@ -104,7 +124,8 @@ Once the plan is approved, create the branch from an up-to-date `develop` using
 the naming pattern `{{branch pattern}}`:
 
 ```bash
-git switch develop && git pull
+git switch develop
+git pull
 git switch -c {{branch pattern example}}
 ```
 
@@ -115,7 +136,9 @@ Then — the **one** status change made without asking — move the issue to
 
 Execute the approved plan, following the repository's established patterns.
 Implement the main flow **and every alternative flow** from the specification.
-Grow the implementation and its tests together. Commit on the branch as you go.
+Grow the implementation and its tests together, in the order the
+[Testing Specification Document](../requirements/Testing%20Specification%20Document.md)
+sets for each {{unit of work}}. Commit on the branch as you go.
 
 ## Step 5 — Pause for review before Testing
 
@@ -125,8 +148,8 @@ Summarize what was built. Only after approval, move the issue to **Testing**.
 ## Step 6 — Test until green
 
 Following the [Testing Specification Document](../requirements/Testing%20Specification%20Document.md),
-write the tests for this {{unit of work}} (main flow + each applicable `AF-xx`),
-run the suite, fix failures, and **re-run until everything passes**:
+complete the tests for this {{unit of work}} (main flow + each applicable `AF-xx`),
+run the full suite, fix failures, and **re-run until everything passes**:
 
 ```bash
 {{test command}}
@@ -141,16 +164,21 @@ implementation:
 
 - Add an entry under `## [Unreleased]` in [CHANGELOG.md](../CHANGELOG.md),
   describing what a user or operator would notice.
-- If the root README tracks the backlog, mark this {{unit of work}}'s row done.
+- If the root README tracks the backlog, mark this {{unit of work}}'s row done:
+  its Status cell becomes `done`, its milestone's Closed count goes up by one, and
+  the milestone's Status becomes `done` when this was its last open issue.
 
-Then push the branch and open a pull request into `develop`, referencing the
-issue so the merge closes it. Then **hand off to a human** for
-review and merge. Do **not** merge or delete the branch.
+Then push the branch and open a pull request into `develop` that references the
+issue. A closing keyword (`Closes #<n>`) closes the issue on merge only when the
+pull request targets the repository's default branch, so do not count on it —
+Step 8 closes the issue. Then **hand off to a human** for review and merge. Do
+**not** merge or delete the branch.
 
 ## Step 8 — Close out (after the human merges)
 
 After the pull request is merged and the branch deleted, **ask** before finishing,
-then move the issue to **Done** and confirm it is closed.
+then move the issue to **Done** and close it — or, if the human closes it
+themselves, confirm it is closed.
 
 ---
 

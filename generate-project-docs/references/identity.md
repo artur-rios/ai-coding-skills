@@ -7,10 +7,11 @@ git configuration, asking the user only for what git can't provide.
 |---|---|
 | Author name | The project's own authors when it declares them — `<Authors>` in the csproj, `author` in `package.json`, `authors` in `pyproject.toml` / `Cargo.toml` — else `git config user.name`. If neither, ask the user. |
 | Author email | `git config user.email`. If unset, ask the user. |
-| Author site (menu "Author") | Ask the user for a personal/site URL. Optional — omit the "Author" menu item if they don't have one. |
-| GitHub owner | Parse from `git remote get-url origin` (the segment before the repo). If no remote, ask the user. |
+| Author site (menu "Author") | The project's own record of it — `author.url` in `package.json` (or the `(url)` of an `author` string, `Name <email> (url)`), an author entry in `pyproject.toml`'s `[project.urls]` (not `Homepage`, which is the project's) — else the website on the author's GitHub profile when the owner is the author (`gh api users/<owner> --jq .blog`, if `gh` is available). If none is found, ask the user, and only when creating a new site (`SKILL.md` step 2). Optional — omit the "Author" menu item if they don't have one. |
+| GitHub owner | Parse from `git remote get-url origin` (the segment before the repo). If `origin` is not on github.com, from the github.com remote `git remote -v` lists; if there is none, or no remote, ask the user. |
+| Default branch | `SKILL.md` step 1 (`git symbolic-ref --short refs/remotes/origin/HEAD`, minus `origin/`). It is `<default-branch>` in every GitHub `blob/` link below and in the other references — never assume `main`. |
 | GitHub repo URL | `https://github.com/<owner>/<repo>` |
-| GitHub Pages base URL | `https://<owner>.github.io/<repo>` |
+| GitHub Pages base URL | `https://<owner>.github.io/<repo>`; for a repository named `<owner>.github.io`, `https://<owner>.github.io`; with a custom domain, that domain (`gh api repos/<owner>/<repo>/pages --jq .html_url` once Pages is on). Every `https://<owner>.github.io/<repo>` in the templates stands for this URL; the Pages workflow takes it from `actions/configure-pages`. |
 | Copyright holder | The holder named in an existing `LICENSE` (its copyright line); otherwise the author name. |
 
 ## Docs theme package
@@ -23,8 +24,9 @@ adjust `docs/package.json`, `theme = ` in `hugo.toml`, and the content layout in
 
 ## Helper toolsets (optional, .NET only, referenced in CONTRIBUTING.md)
 
-These are optional public helper repos linked from the Prerequisites section of a **.NET** project's
-`CONTRIBUTING.md` (`references/repo-files.md`). Keep them as defaults or drop/replace them per the project; other
+These are optional public helper repos the author built, linked from the Prerequisites section of a **.NET**
+project's `CONTRIBUTING.md` (`references/repo-files.md`) in the author's own repositories only — the author resolved
+above is Artur Rios — since the sentence that introduces them says "I built". For anyone else, leave them out; other
 stacks don't list them:
 
 - Dotnet Tools — `https://github.com/artur-rios/dotnet-tools`
@@ -36,7 +38,7 @@ Docs and license badges are always applicable when those things exist:
 
 ```markdown
 [![Docs](https://img.shields.io/badge/docs-website-blue)](https://<owner>.github.io/<repo>)
-[![License: Attribution](https://img.shields.io/badge/License-Attribution-blue.svg)](https://github.com/<owner>/<repo>/blob/main/LICENSE)
+[![License: Attribution](https://img.shields.io/badge/License-Attribution-blue.svg)](https://github.com/<owner>/<repo>/blob/<default-branch>/LICENSE)
 ```
 
 The license badge links like the README's other links to root files: absolute for a library (shown above), `./LICENSE`
@@ -51,5 +53,6 @@ in `references/stacks.md` (*Package id, install command, badge and requirement*)
 
 An application gets no version badge.
 
-The badge above is for the Artur Rios Attribution License (the default). Swap the license badge label/color to
-match any other license (e.g. `License: MIT` with `License-MIT-green`, `License-Apache_2.0-blue`).
+The badge above is for the Artur Rios Attribution License (the default when the author is Artur Rios; MIT
+otherwise). Swap the license badge label/color to match any other license (e.g. `License: MIT` with
+`License-MIT-green`, `License-Apache_2.0-blue`).

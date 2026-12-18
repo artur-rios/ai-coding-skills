@@ -28,9 +28,9 @@ Two things make that safe enough to run unattended:
 
 ## When to Use
 
-**Precondition: the project has workflow and use case specification documents, and
-the repository permits the agent to merge.** Both are verified in step 2 before any
-authorization is requested.
+**Precondition: the project has workflow and use case specification documents, its
+remote is on GitHub, and the repository permits the agent to merge.** All three are
+verified in steps 1–2, before any authorization is requested.
 
 - The user names a range or a set: "implement use cases from 01 to 11", "UC-03
   through UC-07", "everything in milestone 2", "the rest of the backlog".
@@ -48,6 +48,12 @@ Skip / adapt if:
 - **Branch protection or a ruleset requires an approving review.** Say so and
   stop — see *Red Flags*. Self-approving to satisfy a protection the repo owner configured is
   not autonomy, it is circumvention.
+- **The remote is not on GitHub** — GitLab, Gitea, Azure DevOps. The merge safety
+  checks are defined only for GitHub; stop before authorization rather than
+  improvising another forge's CLI or API. `implement-use-case` still works there.
+- **The scope is, or waits on, the foundation issue** — the project scaffold,
+  `M-01` in the layout `generate-specs-from-brainstorm` writes. That is
+  `scaffold-project`. Name it in the authorization request (`batch-control.md` §1).
 
 ## Gates Become Verifications
 
@@ -56,10 +62,10 @@ failure stops the batch:
 
 | `implement-use-case` gate | Becomes | Batch stops when |
 |---|---|---|
-| **1** — design and plan approved | Self-check: every `AF-xx` mapped to a failure path, every cited `FR-<AREA>-xx` exists, the plan is sequenced test-first | A cited requirement does not exist, or a flow has no mapping |
+| **1** — design and plan approved | Self-check: every `AF-xx` mapped to a failure path, every cited `FR-<AREA>-xx` exists, the plan is sequenced test-first, no flow's outcome is open to two readings | A cited requirement does not exist, a flow has no mapping, or a flow is ambiguous |
 | **2** — implementation complete | Checklist: main flow **and every** `AF-xx` implemented | Any flow is unimplemented or partially implemented |
 | **3** — suite green | The project's full suite run in this session, unfiltered, output read | Tests still fail after the retry budget, or the run was filtered |
-| **4** — human merged | Required checks green on the pull request — the Branch Policy check included — then the batch merges it into the integration branch | CI fails, the merge conflicts, or the merge is refused |
+| **4** — human merged | Every check on the pull request green — required or not, the Branch Policy check included — then the batch merges it into the integration branch, confirms the merge, and closes the issue | A check fails or is cancelled, the merge conflicts, or the merge is refused or blocked |
 
 **A verification that cannot be performed counts as failed.** No test command in the
 documents is a stop, not a licence to skip testing.
@@ -85,12 +91,27 @@ documents is a stop, not a licence to skip testing.
 - "I'll implement all eleven, then open one pull request" → NO. One use case, one
   branch, one issue, one pull request. That invariant is what makes the batch
   reviewable afterwards.
-- "The base branch moved, I'll force-push my branch onto it" → NO. Never rewrite
-  published history. Rebase or merge cleanly, or stop on the conflict.
-- "The workflow doc says `main`, so the batch merges into `main`" → NO, not when
-  the repository enforces a `develop` flow. `main` takes only `release/*` pull
-  requests. Merge into `develop`, and name the stale document in the authorization
-  request.
+- "The base branch moved, I'll rebase and force-push my branch onto it" → NO.
+  Never rewrite published history. Merge `origin/<base>` into the branch, re-run
+  the full suite, and wait for CI again before merging. A conflict stops the batch —
+  it is never resolved unattended.
+- "The workflow doc says `main`, so the batch merges into `main`" → NO, not where
+  `main` takes only `release/*` pull requests, as on a `develop` flow. Merge into
+  `develop`, and name the stale document in the authorization request. If the
+  documents name `main` and nothing marks it release-only, ask before authorization.
+- "Only the required checks matter" → NO. Every check on the pull request must
+  conclude green, required or not. A red or cancelled check stops the batch.
+- "`gh pr checks` reports no checks, so there's no CI" → NO. Checks register a
+  moment after the push. If the repository has CI, wait and poll again; never read
+  "no checks" as "no CI".
+- "The workflow doc says an agent never merges, but the user wants it unattended"
+  → Quote that rule, file and section, in the authorization request. Only an
+  explicit yes to it lets the batch merge — for this batch only. Do not edit the
+  document.
+- "`Closes #12` in the pull request closes the issue" → Not into a base that is not
+  the default branch. Close the issue yourself after the merge.
+- "The remote is on GitLab, I'll use its CLI" → NO. The merge safety checks are
+  defined for GitHub only. Stop before authorization.
 - "The batch is done, I'll cut the release too" → NO. Releasing — `release/*`,
   the pull request into `main`, the tag — is the owner's step per `CONTRIBUTING.md`.
   Authorization to merge use cases is not authorization to release.
@@ -126,30 +147,49 @@ two workflow documents contradict each other. Report it; do not infer a process.
 
 Resolve every requested identifier against the Use Case Specification. Identifiers
 that do not exist are reported **now**, before authorization — not discovered at
-use case 8.
+use case 8. So is any open foundation issue or open earlier-milestone issue the
+scope depends on, and any open issue in scope that is not a use case
+(`batch-control.md` §1).
 
 ### 2. Extract the parameters and verify the batch can run unattended
 
-Pull the branch pattern, base branch, status lifecycle, issue tracker, test
-commands, and Definition of Done per `doc-discovery.md` §4. Check whether the
+Pull the branch pattern, base branch, status lifecycle and status mechanism, issue
+tracker, test commands, Definition of Done, and the documents' rule on who
+approves, merges, and deletes branches, per `doc-discovery.md` §4. Check whether the
 repository enforces a branching model (`doc-discovery.md` §3) — where it does, it
 sets the base branch (usually `develop`) and the accepted prefixes, and a document
-that still says `main` is stale: note it for the authorization request. Note whether
-the README tracks issues and whether `CHANGELOG.md` has a `## [Unreleased]`
-section. These are read **once** for the batch.
+that still says `main` is stale: note it for the authorization request. If the
+documents reserve merging for a human — the generated `Workflow.md` §The golden
+rule and the Development Workflow's human review and merge step both do — note the
+file and section for the authorization request (`autonomy-protocol.md` §2).
+
+Resolve the README too: whether it tracks issues, the marker it uses for done work
+(`readme-tracking.md` §1 and §3), and whether every use case in scope has a row
+(`readme-tracking.md` §4) — the answers, and any question they raise, go in the authorization request.
+Note whether `CHANGELOG.md` has a `## [Unreleased]` section. All of this is read
+**once** for the batch.
 
 Then verify the automation preconditions, per `autonomy-protocol.md` §1:
 
+- `gh repo view --json nameWithOwner,viewerPermission` — first. It fails when no
+  remote is on a host `gh` reaches. **If the remote is not GitHub, stop**: the
+  merge safety checks below are defined only for GitHub; do not improvise another
+  forge's CLI or API. `viewerPermission` must allow merging.
 - `gh auth status` — authenticated, with permission to merge and close.
 - The working tree is clean and the base branch is up to date.
-- The repository's merge settings, classic branch protection, **and rulesets** on
-  the base branch allow a merge without a human approval
-  (`gh api repos/{owner}/{repo}/rules/branches/develop`). **If an approving review
-  is required, stop and report it.** Note the merge methods the ruleset allows and
-  its required checks.
+- The base branch is an integration branch, not a `main` that takes only release
+  pull requests. If the documents name `main` and nothing marks it release-only,
+  ask before authorization.
+- The repository's merge settings, classic branch protection
+  (`gh api "repos/{owner}/{repo}/branches/<base>/protection"` — a 403 or 404 for a
+  non-admin means it cannot be read: rely on the pull request's `reviewDecision` at
+  merge time), **and rulesets** on the base branch
+  (`gh api "repos/{owner}/{repo}/rules/branches/<base>"`) allow a merge without a
+  human approval. **If an approving review is required, stop and report it.** Note
+  the merge methods the ruleset allows and its required checks.
 - A test command exists in the documents.
 - CI: note whether the repository runs checks on pull requests. If it does, the
-  batch waits for them; if it does not, the local suite is the only evidence — say
+  batch waits for every one of them, required or not; if it does not, the local suite is the only evidence — say
   so in the authorization request.
 
 **Any precondition that fails ends the run here**, before anything is created.
@@ -162,9 +202,18 @@ Present, and wait for an explicit yes:
 - The branch, issue, and pull request that each will produce.
 - **That the batch will merge its own pull requests, close the issues, and delete
   the branches**, and into which base branch — `develop` on the `develop` flow,
-  never `main`.
+  never a `main` that takes only release pull requests.
+- The documents' own rule on merging, quoted with file and section when it reserves
+  merging for a human: "Your `initial/Workflow.md` §The golden rule says an agent
+  must not merge; this batch will, for these use cases only." The yes overrides it
+  for this batch only; the documents are not edited.
 - That each pull request carries its own README backlog update and `## [Unreleased]`
-  CHANGELOG entry — or that the repository keeps neither.
+  CHANGELOG entry — or that the repository keeps neither. Name the README's done
+  marker, and any use case in scope with no backlog row, with the question it
+  raises (`readme-tracking.md` §4).
+- Any open foundation issue or earlier-milestone issue the scope depends on — the
+  foundation issue is `scaffold-project`'s, not this batch's — and any open issue in
+  scope that is not a use case.
 - Any workflow document found stale against the enforced branching model.
 - Whether CI will gate the merges, or only the local suite.
 - The stop conditions, and what happens to already-merged work when one fires.
@@ -173,8 +222,10 @@ Present, and wait for an explicit yes:
 > branch, issue and pull request, cut from `develop`; I'll merge each into
 > `develop` and close its issue before starting the next. Each pull request marks
 > its row in the README backlog and adds its entry under `## [Unreleased]` in
-> CHANGELOG.md. CI runs on pull requests — the tests and the Branch Policy check —
-> and must be green to merge. Releasing to `main` stays yours.
+> CHANGELOG.md, with `done` as the README marker. CI runs on pull requests — the
+> tests and the Branch Policy check — and every check must be green to merge. Your
+> `initial/Workflow.md` §The golden rule says an agent must not merge; this batch
+> will, for these use cases only. Releasing to `main` stays yours.
 > I stop the batch on a failing suite after 3 fix attempts, red CI, a merge
 > conflict, an ambiguous spec, or a dangling requirement — already-merged use cases
 > stay merged. Go ahead?"
@@ -192,9 +243,10 @@ For each identifier in order, execute the full per-use-case cycle in
 2. **Design and plan**, grounded in the repository's patterns. Run the Gate 1
    verification.
 3. **Branch** from an up-to-date base branch (`develop` on the `develop` flow);
-   move the issue to the "work started" status.
+   move the issue to the "work started" status, with the status mechanism.
 4. **Implement** the main flow and every alternative flow.
-5. **Verify** Gate 2: every flow implemented.
+5. **Verify** Gate 2: every flow implemented. Move the issue to the testing
+   status, with the status mechanism.
 6. **Test** until green, within the retry budget, running the project's full suite.
 7. **Verify** Gate 3: real output, unfiltered, read in this session.
 8. **Record the use case** — mark the README backlog row if the README carries a
@@ -202,8 +254,11 @@ For each identifier in order, execute the full per-use-case cycle in
    `## [Unreleased]` CHANGELOG entry if `CHANGELOG.md` exists
    ([changelog-entry.md](references/changelog-entry.md)) — then open the pull
    request into the base branch.
-9. **Wait for CI**, then merge with a method the base branch allows, delete the
-   branch, and close the issue.
+9. **Merge** per [batch-control.md](references/batch-control.md) §2i: bring in a
+   moved base by merging it (never rebasing), wait until every check is green,
+   check the pull request is mergeable, merge pinned to the checked head commit,
+   delete the branch, and confirm it merged. Then move the issue to done and close
+   it — never relying on a closing keyword.
 10. **Verify** the Definition of Done from the project's own document. Its
     human-review and human-merge items are met by the batch authorization and the
     green, merged pull request — report them that way, never as a review that
@@ -244,7 +299,9 @@ a decision for the user, on the evidence you just gave them.
 | Approvals | Exactly one, in step 3, for the whole batch. |
 | Order | The specification's own order, unless the documents state dependencies. |
 | Unit of work | One use case = one branch = one issue = one pull request. Always. |
-| Merging | The batch merges into the integration branch (`develop` on the `develop` flow), after green CI, with a method the ruleset allows. Never with `--admin`, never past a required review, never into `main`. |
+| Merging | The batch merges into the integration branch (`develop` on the `develop` flow), after every check on the pull request is green, with a method the ruleset allows, pinned to the checked head commit, and confirms the merge. Never with `--admin`, never past a required review, never into a `main` that takes only release pull requests. |
+| Closing | The batch moves the issue to done and closes it after the merge (`gh issue close`); closing keywords work only into the default branch. |
+| Forge | GitHub only. Another forge stops the batch before authorization. |
 | Recording | Each pull request carries its README backlog row and its `## [Unreleased]` CHANGELOG entry. |
 | Releasing | Not the batch's. `release/*`, the pull request into `main`, and the tag are the owner's. |
 | A failure | Stops the batch. Merged work stays merged; the failing branch stays pushed. |
@@ -254,23 +311,30 @@ a decision for the user, on the evidence you just gave them.
 | Stop condition | Fires when |
 |---|---|
 | Failing suite | Tests still red after the retry budget (default 3 fix attempts) |
-| Red CI | Any required check fails on the pull request |
-| Merge conflict | The branch will not merge cleanly into the base |
+| Red CI | Any check on the pull request — required or not — fails or is cancelled |
+| Merge conflict | Merging the moved base into the branch conflicts, or the pull request reports `DIRTY` or `CONFLICTING` |
 | Dangling reference | A use case cites an `FR-<AREA>-xx` that does not exist |
-| Ambiguous spec | A flow admits more than one reasonable implementation |
-| Protection | Branch protection or a ruleset requires an approving review |
+| Ambiguous spec | A flow leaves its observable outcome (result, error, status code, state change) open to more than one reading |
+| Protection | Branch protection or a ruleset requires an approving review, or the pull request reports `REVIEW_REQUIRED` or `BLOCKED` |
+| Not merged | The pull request is not `MERGED` after the merge — a merge queue ejected it |
+| A question | A shared reference (`doc-discovery.md`, `readme-tracking.md`, `changelog-entry.md`) says to ask, after authorization |
 | Dirty tree | The working tree is not clean between use cases |
 
-**Never:** force-push, `gh pr merge --admin`, self-approve, disable or filter a
-failing test, merge on red CI, rewrite published history, open or merge a pull
-request into `main`, or continue past a stop.
+**Never:** force-push, rebase a pushed branch, `gh pr merge --admin`, self-approve,
+disable or filter a failing test, merge on red, cancelled or unread CI, rewrite
+published history, open or merge a pull request into a `main` that takes only
+release pull requests, or continue past a stop.
 
 ## Common Mistakes
 
 - **Treating "no human intervention" as "no stopping".** The approvals are gone;
   the failure stops are the reason removing them is safe.
 - **Merging on red or unread CI.** Waiting for checks is not optional just because
-  nobody is watching.
+  nobody is watching — every check, required or not.
+- **Reading "no checks reported" as "no CI".** Checks appear a moment after the
+  push; poll again when the repository has CI.
+- **Counting on `Closes #n`.** GitHub honours it only for pull requests into the
+  default branch; the batch closes each issue itself.
 - **Self-approving to satisfy branch protection**, or reaching for `--admin`. Both
   defeat a rule the user set deliberately.
 - **Retrying a failing suite indefinitely.** Confirm a flake, then stop. Green after

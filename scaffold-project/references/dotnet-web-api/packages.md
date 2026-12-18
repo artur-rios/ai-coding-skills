@@ -25,13 +25,36 @@ Rules for picking from that list:
    `Microsoft.Extensions.*`. Resolve `Microsoft.EntityFrameworkCore` first and
    reuse that exact version for its siblings; if a sibling has not published it,
    stop and report rather than mixing.
-3. **Everything else takes the highest stable version overall.**
-4. **A package that resolves to nothing** — renamed, unlisted, network down —
+3. **Third-party packages that version with the runtime take the highest stable
+   version whose major is the target runtime's — `10`.** `EFCore.NamingConventions`,
+   `Serilog.AspNetCore`, `Npgsql.EntityFrameworkCore.PostgreSQL`, every
+   `Serilog.Extensions.*`, and any other package whose major follows .NET's. Once
+   a newer .NET ships, "highest stable" picks its major: `EFCore.NamingConventions`
+   11 targets `net11.0` only (NU1202), and `Serilog.AspNetCore` 11 pulls the
+   `Microsoft.Extensions.*` 11 abstractions, which collide with the pinned 10.x
+   (NU1109).
+4. **Everything else takes the highest stable version overall.**
+5. **A package that resolves to nothing** — renamed, unlisted, network down —
    is a stop condition. Report which id failed. Never substitute a version you
    remember.
 
 `dotnet package search <id> --exact-match --format json` works too when the SDK
-is available; the flat-container URL needs nothing but `curl`.
+is available; the flat-container URL needs nothing but `curl` (PowerShell:
+`(Invoke-RestMethod https://api.nuget.org/v3-flatcontainer/arturrios.mediator/index.json).versions`).
+
+## xUnit v3, not v2
+
+The test framework is **`xunit.v3.mtp-off`** — xUnit v3 on the VSTest runner that
+`dotnet test` uses by default. Not `xunit`: that id is v2, and `ArturRios.Util.Test`
+(5.x and later) is built on xUnit v3, so a v2 reference puts two `Xunit` assemblies in
+the project and every `Assert` / `[Fact]` is ambiguous (CS0433). Not plain `xunit.v3`
+either: from 4.0 it installs the Microsoft Testing Platform v2 build
+(`xunit.v3.mtp-v2`), and this suite runs through VSTest — `default.runsettings`, the
+trx logger, `--filter "Category=…"` and `--collect:"XPlat Code Coverage"`. Check the
+xUnit major the resolved `ArturRios.Util.Test` depends on (its `.nuspec` lists
+`xunit.v3.extensibility.core`) and take `xunit.v3.mtp-off` at that major's highest
+stable. `xunit.runner.visualstudio` (3.x and later run v3) and `Microsoft.NET.Test.Sdk`
+stay: they are what VSTest discovers and runs the tests through.
 
 ## Why the unreferenced packages are listed
 
@@ -118,11 +141,28 @@ Written to the repository root. `{{version}}` is what step 1 resolved.
     <PackageVersion Include="Moq" Version="{{version}}" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="{{version}}" />
     <PackageVersion Include="coverlet.collector" Version="{{version}}" />
-    <PackageVersion Include="xunit" Version="{{version}}" />
+    <PackageVersion Include="xunit.v3.mtp-off" Version="{{version}}" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="{{version}}" />
   </ItemGroup>
 </Project>
 ```
+
+## Restore — the safety net
+
+The rules above cannot foresee every package that starts tracking the runtime. So
+after writing `Directory.Packages.props`, restore as soon as there is something to
+restore — the solution, once `overview.md` step 3 has created the projects that
+reference the packages — and before writing any code against them:
+
+```bash
+dotnet restore src/<Prefix>.<Name>.sln
+```
+
+On **NU1202** (the package does not support `net10.0`), **NU1109** or **NU1605**
+(a dependency needs a higher version than the one pinned, or the pin is a
+downgrade), step the package the error names down to the highest stable version
+whose major matches the runtime, restore again, and list each package stepped down
+in the report. Never fix it by raising the `Microsoft.*` pins past 10.x.
 
 ## .config/dotnet-tools.json
 

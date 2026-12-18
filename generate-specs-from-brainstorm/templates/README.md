@@ -32,8 +32,19 @@ Substitutions:
                           Infrastructure Document — omit if it defines none
   {{run command}}         how the application is started, if the documents define it
 
-Omit the Roadmap and Backlog rows' links until the issues exist; see
-references/github-backlog.md §4.
+Roadmap and Backlog — the layout the generate-specs-from-brainstorm skill
+describes in its references/github-backlog.md §4:
+  - Roadmap: one row per milestone, in dependency order. Issues is the milestone's
+    issue count N; Closed is written `0 / N`; Status is `planned`.
+  - Backlog: one H3 per milestone, titled like its Roadmap row and in the same
+    order, with one table row per issue. Issue is `—`, Work is the issue title
+    (`UC-03 — Create order`), Spec links the specifying document relatively
+    (requirements/…), and Status is `planned`.
+  - Once the issues exist on the tracker: link each milestone and issue, and set
+    every Status to `open`. Closed stays `0 / N`.
+  - After that, the pull request that closes an issue updates its own row:
+    Status `done`, the milestone's Closed count up by one, and the milestone's
+    Status `done` when its last issue closes.
 -->
 
 # {{Project Name}}
@@ -87,14 +98,17 @@ cd {{repo}}
 
 ## Roadmap
 
-<!-- Milestones, in dependency order. See references/github-backlog.md §4. -->
-
-| Milestone | Delivers | Depends on | Issues | Status |
-|---|---|---|---|---|
+| Milestone | Delivers | Depends on | Issues | Closed | Status |
+|---|---|---|---|---|---|
+| {{milestone}} | {{delivers}} | {{depends on}} | {{N}} | 0 / {{N}} | {{status}} |
 
 ## Backlog
 
-<!-- One H3 per milestone, in the same order as the Roadmap table. -->
+### {{milestone}}
+
+| Issue | Work | Spec | Status |
+|---|---|---|---|
+| {{issue}} | {{work}} | {{spec link}} | {{status}} |
 
 ## Changelog
 

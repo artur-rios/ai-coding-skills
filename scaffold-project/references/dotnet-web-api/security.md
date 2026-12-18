@@ -63,8 +63,17 @@ Two things follow, and both are worth stating in `docs/conventions.md`:
 **Verify this against the resolved `ArturRios.Util.WebApi` before writing any of
 it** — the interface and its members have changed across major versions:
 
+`overview.md` step 2b's script already prints this surface — read its
+`ArturRios.Util.WebApi.Security` lines. To look again, find the package cache with
+`dotnet nuget locals global-packages --list` (it is not always `~/.nuget/packages`)
+and search the resolved version's XML documentation:
+
 ```bash
-grep -o 'name="[TMP]:ArturRios.Util.WebApi.Security[^"]*"'   ~/.nuget/packages/arturrios.util.webapi/<version>/lib/net10.0/*.xml
+grep -o 'name="[TMP]:ArturRios.Util.WebApi.Security[^"]*"' <global-packages>/arturrios.util.webapi/<version>/lib/net10.0/*.xml
+```
+
+```powershell
+Select-String -Path <global-packages>/arturrios.util.webapi/<version>/lib/net10.0/*.xml -Pattern 'name="[TMP]:ArturRios.Util.WebApi.Security[^"]*"' -AllMatches | ForEach-Object { $_.Matches.Value }
 ```
 
 ## Security/HttpContextActorAccessor.cs

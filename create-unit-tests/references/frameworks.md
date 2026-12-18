@@ -65,7 +65,7 @@ Look at the existing tests, the test configuration and `.github/workflows/` (the
 | Python | `@pytest.mark.unit` on each test or class, or `pytestmark = pytest.mark.unit` once per module; registered under `markers` (required with `--strict-markers`) | `pytest -m unit` |
 | JVM | JUnit 5 `@Tag("unit")` on the class | Gradle `useJUnitPlatform { includeTags(…) }`, Maven `-Dgroups=unit` |
 | JS / TS | a folder (`tests/unit/`), a file suffix (`*.unit.test.ts`), or a Vitest / Jest `projects` entry | the path or project name passed to the runner |
-| Rust | location: inline unit tests vs `tests/`; slow tests `#[ignore]` | `cargo test --lib --bins` (unit only), `cargo test --test <name>` |
+| Rust | location: inline unit tests vs `tests/`; slow tests `#[ignore]` | `cargo test --lib` for a library, `cargo test --bins` for a binary-only crate, `--lib --bins` when it has both (`--lib` fails on a crate with no library) (unit only), `cargo test --test <name>` |
 | Go | location or a build tag on the *other* suite (`//go:build integration`), or `testing.Short()` | `go test ./...` vs `go test -tags integration ./...` / `-short` |
 | Dart / Flutter | a folder (`unit/`, `widget/`), or `@Tags(['unit'])` with the tags declared in `dart_test.yaml` | `flutter test unit` / `--tags unit` |
 
@@ -109,9 +109,9 @@ lists are the idiomatic form. What stays forbidden is computing the *expected* v
 |---|---|
 | .NET | `dotnet test <sln or test project> --filter "Category=Unit"` (without the filter when the project doesn't categorize) |
 | JS / TS | the project's script — `npm test`, `npx vitest run <path>`, `npx jest <path>`, `npm test -- --watch=false` (Angular) |
-| Python | `uv run pytest -m unit` when the project uses uv (`uv.lock`); otherwise `python -m pytest -m unit` from the project's virtual environment |
-| JVM | `./gradlew test` (`--tests '<Class>'` for one class) / `./mvnw test -Dtest=<Class>` |
-| Rust | `cargo test --lib --bins` (unit tests only — inline modules); add `-- <name filter>` to narrow it |
+| Python | `uv run pytest -m unit` when the project uses uv (`uv.lock`); otherwise `python -m pytest -m unit` from the project's virtual environment. Drop `-m unit` when the project doesn't mark its suites: it would deselect every test (pytest exits 5) |
+| JVM | `./gradlew test` (`--tests '<Class>'` for one class) / `./mvnw test -Dtest=<Class>`; in Windows `cmd`: `gradlew.bat`, `mvnw.cmd` |
+| Rust | `cargo test --lib` for a library, `cargo test --bins` for a binary-only crate, `--lib --bins` when it has both (`--lib` fails on a crate with no library) — unit tests only, the inline modules; add `-- <name filter>` to narrow it |
 | Go | `go test ./<pkg>/... -run <TestName>` |
 | Dart / Flutter | `flutter test <path>` / `dart test <path>` |
 
@@ -136,7 +136,7 @@ describe("CartService", () => {
 
 ```python
 # pytest
-@pytest.mark.unit
+@pytest.mark.unit   # only when the project marks its suites
 def test_given_empty_cart_when_checkout_is_called_then_raises_empty_cart_error():
     sut = CartService(Cart(), Mock(spec=PaymentGateway))
 
