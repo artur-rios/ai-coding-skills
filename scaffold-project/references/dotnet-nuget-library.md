@@ -21,7 +21,7 @@ or a blank takes it.
 | "Company or owner shown on nuget.org? (blank for none)" | none | `<Company>` — omitted when blank |
 | "Tags for search on nuget.org? (space-separated, e.g. `orders validation`)" | none — ask once more if blank; a package without tags is hard to find | `<PackageTags>`, `;`-separated |
 | "Target framework(s)?" | `net<SDK major>.0` from `dotnet --version` | one → `<TargetFramework>`; several (`net8.0;net10.0`) → `<TargetFrameworks>` |
-| "Project URL — the repository, or a docs site?" | `https://github.com/<owner>/<repo>` | `<PackageProjectUrl>` |
+| "Project URL — the repository, or a docs site?" | `<repo-url>` (step 3 of `SKILL.md`) | `<PackageProjectUrl>` |
 | "Package icon — path to a square PNG, at least 128×128, inside the repository? (blank for none)" | none | `<PackageIcon>` + a packed `<None>` item; omitted when blank |
 | "After the scaffold builds, also generate the NuGet publish workflow (create-nuget-publish-workflow)?" | yes | step 8 of `SKILL.md` |
 | "And the README + Hugo docs site (generate-project-docs)?" | yes | step 8 of `SKILL.md` — that skill then rewrites the README this skill writes |
@@ -38,8 +38,9 @@ answer, mapped below. The repository URL comes from the remote or the owner/repo
 | AGPL | `<PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>` — or `AGPL-3.0-or-later` if the user says "or later" |
 | Custom Commercial | `<PackageLicenseFile>LICENSE</PackageLicenseFile>` + the LICENSE packed, and `<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>` when the grant is restrictive |
 
-`<Copyright>`: `Copyright (c) <year> Artur Rios` for the default license (fixed, like the LICENSE
-text); `Copyright (c) <year> <Authors>` otherwise.
+`<Copyright>`: `Copyright (c) <year> Artur Rios` for the Artur Rios Attribution License (fixed, like
+that license's text) — the default only when the author is Artur Rios; `Copyright (c) <year> <Authors>`
+for every other license.
 
 ## The csproj
 
@@ -105,8 +106,8 @@ point for a library — the consumer's IntelliSense is the documentation — so 
 
 The README is packed into the package and rendered on nuget.org, so:
 
-- `{{LinkBase}}` is `https://github.com/<owner>/<repo>/blob/main`, not `.` — relative links break on
-  nuget.org.
+- `{{LinkBase}}` is the absolute file-link base from step 3 of `SKILL.md` (`<repo-url>/blob/main` on
+  GitHub), not `.` — relative links break on nuget.org.
 - **Usage:** `dotnet add package <PackageId>`, then one sentence saying the API is documented as it
   lands.
 - Add a NuGet badge under the title:
@@ -136,5 +137,6 @@ wrong place. Delete the check directory afterwards.
 
 - The package id, version, target framework(s) and license metadata written.
 - That the package is not published: publishing is the tag-triggered workflow from
-  **create-nuget-publish-workflow** (if accepted) after the first release, and it needs the
-  `NUGET_API_KEY` repository secret.
+  **create-nuget-publish-workflow** (if accepted) after the first release, and it needs a nuget.org
+  Trusted Publishing policy (the repository owner, the repository, and the workflow file
+  `publish-package.yml`) and a `NUGET_USER` repository secret holding the nuget.org profile name.

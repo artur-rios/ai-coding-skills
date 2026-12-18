@@ -37,6 +37,24 @@ Other substitutions:
   {{versioning meaning}}  what major / minor / patch mean for THIS kind of project
                           (see below)
   {{version location}}    where the version number lives and how it is set
+  {{enforcement}}         how the branching model is enforced — see below
+
+Enforcement — never claim a check or a protection nobody has set up. This skill
+writes no workflow files and creates no rulesets, so on a new repository they do
+not exist yet:
+  - If the repository already has the Branch Policy workflow and the rulesets,
+    {{enforcement}} is: "The **Branch Policy** workflow checks all of this on
+    every pull request and is a required check on `develop` and `main`. The
+    rulesets *Develop: PRs only* and *Main: release PRs only* protect the two
+    branches, and *Version tags* reserves release tags for the repository
+    owner." Keep only the parts that exist.
+  - Otherwise, {{enforcement}} is: "This model is meant to be enforced by a
+    Branch Policy check and branch protection on `develop` and `main`; until
+    those exist it is a convention." In that case the table's last row reads
+    "To be protected: no direct pushes, no force pushes, no deletion.", and the
+    closing sentence about the owner bypassing these rules is dropped.
+  - On a host other than GitHub, say "branch protection" (or that host's own
+    term) wherever this says "rulesets".
 
 Versioning — SemVer is the policy; say what a major, minor and patch release
 mean for this kind of project:
@@ -117,9 +135,7 @@ holds released code. Names are lowercase: letters, digits, `.`, `_` and `-`. A `
 snapshot of `develop` and carries no commits of its own: a fix for a release lands on `develop` through a
 `fix/` branch and a new release branch is cut.
 
-The **Branch Policy** workflow checks all of this on every pull request and is a required check on
-`develop` and `main`. The rulesets *Develop: PRs only* and *Main: release PRs only* protect the two
-branches, and *Version tags* reserves release tags for the repository owner.
+{{enforcement}}
 
 ## Commits and the changelog
 
@@ -145,14 +161,19 @@ Releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). {{ve
 2. Cut the release branch from `develop` and open a pull request into `main`:
 
    ```bash
-   git switch develop && git pull && git switch -c release/x.y.z && git push -u origin release/x.y.z
+   git switch develop
+   git pull
+   git switch -c release/x.y.z
+   git push -u origin release/x.y.z
    ```
 
 3. Once every check passes, merge it with a merge commit, then tag the merge commit on `main`:
 
    ```bash
-   git switch main && git pull
-   git tag vx.y.z && git push origin vx.y.z
+   git switch main
+   git pull
+   git tag vx.y.z
+   git push origin vx.y.z
    ```
 
 The release workflow triggered by the tag verifies that the tagged commit is on `main` and refuses to

@@ -1,6 +1,6 @@
 ---
 name: implement-use-case
-description: Use when the user wants to implement, build, or start a use case identified by number or name (e.g. "implement UC-03", "start UC-11", "let's do use case 7", "begin the create scope use case"). Drives one use case from backlog to a review-ready pull request by following the project's own workflow documents — loading the specs, refining a design and plan, branching, implementing every flow, testing until green, marking the use case done in the README backlog when the README tracks one, recording it under Unreleased in CHANGELOG.md, and preparing the PR into the integration branch (develop where the repository enforces that model) — pausing for human approval at every stage boundary. Invoke whenever a message names a use case in an implementation context, even if the word "skill" is never used. Requires the project to have workflow and use case specification documents; stops and says so if they are missing.
+description: Use when the user wants to implement, build, or start a use case identified by number or name (e.g. "implement UC-03", "start UC-11", "let's do use case 7", "begin the create scope use case"). Drives one use case from backlog to a review-ready pull request by following the project's own workflow documents — loading the specs, refining a design and plan, branching, implementing every flow, testing until green, marking the use case done in the README backlog when the README tracks one, recording it under Unreleased in CHANGELOG.md, and preparing the PR into the integration branch (develop where the repository enforces that model) — pausing for human approval at every stage boundary. Invoke whenever a message names a use case in an implementation context, even if the word "skill" is never used. Requires the project to have workflow and use case specification documents; stops and says so if they are missing. One use case only — for a range, list, milestone or the whole backlog use implement-use-cases-batch.
 ---
 
 # Implement a Use Case
@@ -26,6 +26,9 @@ would drift and you would have no way to tell which one the agent followed.
 
 ## When to Use
 
+**Precondition:** the project has workflow and use case specification documents —
+verified in step 2.
+
 - A message names a use case in an implementation context: "implement UC-03",
   "start use case 7", "let's build the create-order use case".
 - The user wants the full delivery flow — spec to pull request — not just a code
@@ -38,6 +41,10 @@ Skip / adapt if:
 - The user names **several** use cases, a range, or a milestone — that is
   `implement-use-cases-batch`, which runs this same workflow unattended across a
   series and merges its own pull requests.
+- The user names the **foundation issue** — the project scaffold, `M-01` in the
+  layout `generate-specs-from-brainstorm` writes. That is `scaffold-project`. A use
+  case that depends on an open foundation issue or an open earlier milestone is
+  raised at Gate 1.
 - The user wants a quick edit, a bugfix, or an experiment. This skill is the
   production line for a specified unit of work; it is heavy for anything else.
 - The user is asking a question about a use case rather than asking for it to be
@@ -60,9 +67,12 @@ Skip / adapt if:
 - "No workflow doc, but the repo clearly uses `feature/*` branches" → NO. Inferred
   process is guessed process. Stop and ask.
 - "The workflow doc says branch from `main`, so I'll target `main`" → NO, not when
-  the repository enforces a `develop` flow. `main` takes only `release/*` pull
+  the repository enforces a `develop` flow. There `main` takes only `release/*` pull
   requests; branch from `develop`, target `develop`, and report the stale document
   at Gate 1.
+- "The pull request says `Closes #12`, so the merge closes the issue" → NO, not into
+  a base that is not the default branch. GitHub honours closing keywords only there;
+  the issue is closed at Gate 4.
 - "I'll fix the stale workflow document while I'm here" → NO. Report it. A
   document fix is its own pull request, not part of this use case's.
 - "The CHANGELOG is the owner's job at release time" → NO. The owner *finalizes*
@@ -116,7 +126,8 @@ contradiction and ask which is right.
 ### 3. Extract the project's parameters and report them
 
 Pull the branch pattern, base branch, status lifecycle, unattended transition,
-issue tracker, test commands, and Definition of Done from the documents, per
+issue tracker and status mechanism, test commands, and Definition of Done from the
+documents, per
 `doc-discovery.md` §4. Then check whether the repository **enforces** a branching
 model (`doc-discovery.md` §3) — a branching section in `CONTRIBUTING.md`,
 `.github/workflows/branch-policy.yml`, a `develop` branch on the remote, rulesets.
@@ -126,7 +137,7 @@ stale — note it for Gate 1.
 
 Check too whether the repository's `README.md` tracks issues — a roadmap or
 backlog table — and note the exact row for this use case and the marker the file
-uses for done work; and whether a `CHANGELOG.md` with a `## [Unreleased]` section
+uses for done work (`readme-tracking.md` §1); and whether a `CHANGELOG.md` with a `## [Unreleased]` section
 exists (`changelog-entry.md` §1).
 
 Report what you found and where. A misread parameter is cheapest to fix now.
@@ -141,7 +152,9 @@ cited `FR-<AREA>-xx` requirements, the data model, the authorization rules, the
 testing standard, and the technology stack.
 
 Then locate the tracking issue for this use case, using the tracker the documents
-named.
+named. Check what it depends on: if the foundation issue (the project scaffold,
+which `scaffold-project` implements) or an earlier milestone's issue is still open,
+note it for Gate 1.
 
 Cross-check: a use case citing a requirement that does not exist is a stop-and-ask,
 not a guess.
@@ -156,13 +169,12 @@ repository already uses (`doc-discovery.md` §6).
 Capture it as a written, step-by-step plan, sequenced test-first per the project's
 Testing Specification.
 
-If design and planning skills are available in this session (for example
-`superpowers:brainstorming` and `superpowers:writing-plans`), use them. Otherwise
+If design or planning skills are available in this session, use them. Otherwise
 produce the design and plan directly.
 
 **Stop at [Gate 1](references/gate-protocol.md).** No code before approval. Raise
 any stale workflow document found in step 3 here, with the base branch you will
-use instead.
+use instead, and any open foundation issue or earlier milestone found in step 4.
 
 ### 6. Branch and mark the work started
 
@@ -170,12 +182,15 @@ Once the plan is approved, create the branch from an up-to-date base branch usin
 the pattern extracted in step 3 — in a repository with the `develop` flow:
 
 ```bash
-git switch develop && git pull
+git switch develop
+git pull
 git switch -c feature/uc-##-use-case-name
 ```
 
 Then make the **one** status change permitted without asking: move the issue to
-whichever status the documents define as "work has begun".
+whichever status the documents define as "work has begun", with the status
+mechanism (`doc-discovery.md` §4). When the mechanism is *none*, nothing is
+recorded.
 
 ### 7. Implement
 
@@ -189,7 +204,7 @@ deviation and raise it at Gate 2 rather than silently redesigning.
 ### 8. **Gate 2** — implementation complete
 
 Stop. Summarize what was built and which flows are covered. Only after approval,
-move the issue to the project's testing status.
+move the issue to the project's testing status, with the status mechanism.
 
 ### 9. Test until green
 
@@ -228,15 +243,17 @@ request merges, which is the same moment the issue actually closes.
 ### 12. Open the pull request
 
 Push the branch and open a pull request into the base branch — `develop` where the
-repository enforces that model, never `main` — following the project's description
-convention so the merge closes the issue.
+repository enforces that model; never a `main` that takes only release pull
+requests — following the project's description convention so the issue is linked;
+Gate 4 closes it.
 
 Then hand off. **Do not review, approve, merge, or delete the branch.**
 
 ### 13. **Gate 4** — after the human merges
 
 When the user confirms the merge and branch deletion, ask before closing out, then
-move the issue to done and confirm it is closed.
+move the issue to done with the status mechanism and close it (`gh issue close <n>`
+on GitHub) — or, if the user closes it themselves, confirm it is closed.
 
 Confirm the README tracking and the CHANGELOG entry landed with the merge. If they
 did not — the step was skipped, or the file was edited on the base branch
@@ -260,11 +277,14 @@ evidence. Report any item that does not hold.
 **The only unattended transition** is marking the work started, right after the
 branch is created.
 
-**Always the human's:** approving, merging, deleting the branch.
+**Always the human's:** approving, merging, deleting the branch, and releasing.
+
+**Never the target:** a `main` that takes only release pull requests.
 
 | Where a thing comes from | Document |
 |---|---|
 | Branch pattern, status lifecycle, Definition of Done | Development Workflow Document |
+| Tracker and status mechanism | `initial/Workflow.md` §Tracker, Development Workflow §Issue status lifecycle |
 | Base branch and accepted prefixes, when enforced | `CONTRIBUTING.md`, `.github/workflows/branch-policy.yml`, rulesets — they override a stale document |
 | Step-by-step flow and pause points | `initial/Workflow.md` |
 | Actors, flows, `AF-xx` | Use Case Specification Document |
@@ -296,8 +316,12 @@ branch is created.
   tables of one that does.
 - **Committing the README update or the CHANGELOG entry straight to the base
   branch.** Both belong on the use case's branch, inside the pull request.
-- **Targeting `main`** in a repository with a `develop` flow. `main` only takes
-  `release/*` pull requests; the Branch Policy check rejects anything else.
+- **Targeting `main`** in a repository with a `develop` flow. There `main` only
+  takes `release/*` pull requests; the Branch Policy check rejects anything else.
+- **Counting on `Closes #n` to close the issue.** GitHub honours it only for pull
+  requests into the default branch; close the issue at Gate 4.
+- **Implementing the foundation issue.** The project scaffold is
+  `scaffold-project`'s; this skill takes use cases.
 - **Following a stale workflow document's base branch** over the enforced model —
   or silently fixing that document in the use case's pull request. Report it at
   Gate 1.

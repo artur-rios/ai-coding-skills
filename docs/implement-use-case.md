@@ -13,12 +13,14 @@ workflow documents** rather than a process baked into the skill.
 
 - Reads the project's `Development Workflow Document` and `Workflow.md` at
   invocation time and extracts the real parameters: branch pattern, base branch,
-  status lifecycle, issue tracker, test commands, Definition of Done.
+  status lifecycle, issue tracker and how it records a stage (a project board's
+  Status field, labels, or nothing but open and closed), test commands, Definition
+  of Done.
 - Checks whether the repository **enforces** a branching model — a branching
   section in `CONTRIBUTING.md`, a Branch Policy workflow, a `develop` branch,
   rulesets. Where it does, that model sets the base branch: work is cut from
   `develop` as `feature/` (or `fix/`) and the pull request targets `develop`, never
-  `main`, which only takes release pull requests. A workflow document that still
+  a `main` that only takes release pull requests. A workflow document that still
   says `main` is reported as stale at Gate 1, not followed and not silently fixed.
 - Loads the specifications for the named use case — actors, main flow, every
   `AF-xx` alternative flow, the `FR-xx` requirements it cites, the data model, the
@@ -39,6 +41,12 @@ workflow documents** rather than a process baked into the skill.
 It triggers whenever a message names a use case in an implementation context —
 "implement UC-03", "start UC-11", "let's do use case 7", "begin the create scope
 use case" — even if you never say the word "skill".
+
+It handles **one use case** per invocation. For a range, a list, a milestone or
+the whole backlog, use [implement-use-cases-batch](implement-use-cases-batch.md).
+The project's foundation issue — the scaffold — is
+[scaffold-project](scaffold-project.md)'s; a use case that depends on it, or on an
+earlier milestone, while that is still open is raised at Gate 1.
 
 Skip it for a quick edit, a bugfix, or an experiment; the full production line is
 heavy for anything that isn't a specified unit of work.
@@ -66,7 +74,7 @@ do on its own:
 | 1 | Design and plan written | Any code being written |
 | 2 | Implementation complete | Moving to the testing stage |
 | 3 | Full suite green | The README tracking update, the CHANGELOG entry, and the pull request |
-| 4 | You merged and deleted the branch | Closing the issue |
+| 4 | You merged and deleted the branch | Moving the issue to done and closing it |
 
 **Exactly one transition is unattended:** marking the work started, right after the
 branch is created.
@@ -77,6 +85,10 @@ message.
 
 **Always yours:** approving the pull request, merging it, deleting the branch, and
 releasing — cutting `release/*`, the pull request into `main`, the tag.
+
+On your yes at Gate 4 the skill closes the issue itself (or confirms you did): a
+`Closes #n` in the pull request closes it only when the pull request targets the
+default branch, which `develop` usually isn't.
 The skill may prepare and push the branch and open the PR once Gate 3 clears —
 that's the boundary. A blanket "just do the whole thing" skips gates, not those.
 
@@ -90,14 +102,14 @@ equivalent — the skill marks the use case's row done as part of finishing it.
 |---|---|
 | Detection | A `Roadmap`/`Backlog` section, a table with issue numbers or `UC-xx` identifiers, a milestone closed-count, or a use case checklist. A feature list or a link to the issues page is not tracking. |
 | Scope of the edit | This use case's row, the milestone's closed count if there is one, and the milestone's status only when this was its last open item. Nothing else. |
-| Done marker | Copied from the file's own convention. If nothing is complete yet, it picks the obvious form for the column and tells you at Gate 3 so you can correct it. |
+| Done marker | Copied from the file's own convention. The layout generate-specs-from-brainstorm writes is known: the row's Status → `done`, the milestone's Closed count +1, and the milestone's Status → `done` with its last issue. Otherwise, if nothing is complete yet, it picks the obvious form for the column and tells you at Gate 3 so you can correct it. |
 | No tracking present | Skipped silently. It will not add a backlog to a README that doesn't have one. |
 | Row missing | Reported, not invented — a use case absent from the backlog means the README is stale or the use case was never planned, and that's yours to decide. |
 
 The change is committed **on the use case's branch**, so it merges with the
 implementation rather than as a direct commit to your base branch. Marking it done
 before the merge isn't premature: the edit is invisible on the base branch until
-the pull request merges, which is the same moment the issue closes. If the pull
+the pull request merges, which is the moment the use case is delivered. If the pull
 request is abandoned, the README change goes with it.
 
 ## CHANGELOG entry
@@ -158,7 +170,8 @@ enforced base branch and prefixes win, and the disagreeing document is reported.
    misread is cheap to fix.
 4. **Load** the specifications for this use case and find its tracking issue.
 5. **Design and plan**, grounded in the repository's existing patterns → **Gate 1**,
-   which also names the branch, its base, and any stale workflow document.
+   which also names the branch, its base, any stale workflow document, and any open
+   foundation issue or earlier milestone the use case depends on.
 6. **Branch** from the base (`develop` on the `develop` flow) and mark the work
    started — the one unattended transition.
 7. **Implement** the main flow and every alternative flow.
@@ -168,7 +181,7 @@ enforced base branch and prefixes win, and the disagreeing document is reported.
 11. **Record the use case** — its README backlog row, if the README tracks issues,
     and its `## [Unreleased]` CHANGELOG entry, if the project keeps a changelog.
 12. **Push and open the pull request** into the base branch, then hand off.
-13. **Gate 4** → close out after you merge.
+13. **Gate 4** → after you merge, move the issue to done and close it.
 14. **Verify** the Definition of Done from the project's document.
 
 ## Files in this skill

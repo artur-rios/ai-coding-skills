@@ -28,7 +28,9 @@ which is the same rule seen from the other end.
 ## Project files
 
 Every test project: `net10.0`, `Nullable`, `ImplicitUsings`,
-`<IsPackable>false</IsPackable>`, a `<Using Include="Xunit"/>`, and:
+`<OutputType>Exe</OutputType>` (xUnit v3 test projects are executables, and its
+build fails without it), `<IsPackable>false</IsPackable>`, a `<Using Include="Xunit"/>`,
+and:
 
 ```xml
   <ItemGroup>
@@ -36,7 +38,7 @@ Every test project: `net10.0`, `Nullable`, `ImplicitUsings`,
     <PackageReference Include="Bogus" />
     <PackageReference Include="Moq" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.v3.mtp-off" />
     <PackageReference Include="coverlet.collector">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -148,7 +150,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <summary>The connection string of the running container's database.</summary>
     public string ConnectionString => _container.GetConnectionString();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
 
@@ -186,9 +188,14 @@ public sealed class PostgresFixture : IAsyncLifetime
         NullLoggerFactory.Instance,
         DbContextDiagnosticsOptions.Disabled);
 
-    public Task DisposeAsync() => _container.DisposeAsync().AsTask();
+    public ValueTask DisposeAsync() => _container.DisposeAsync();
 }
 ```
+
+xUnit v3's `IAsyncLifetime` returns `ValueTask` from both members (and extends
+`IAsyncDisposable`); the v2 shape — `Task InitializeAsync()` / `Task DisposeAsync()` —
+does not implement it (CS0738). Any other fixture or test class that implements it
+takes the same two signatures.
 
 `MigrateAsync()` applies the initial migration the scaffold created, so the
 container carries the Data Protection key-ring table the API expects — and every

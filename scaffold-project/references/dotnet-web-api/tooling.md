@@ -4,7 +4,11 @@ The README, CHANGELOG and CONTRIBUTING are in `repo-docs.md`.
 
 ## scripts/
 
-Python 3, standard library only, runnable from the repository root.
+Python 3, standard library only, runnable from the repository root. Commands here
+spell it `python`, as the generated `CONTRIBUTING.md` does; on Windows that is `py`
+where `python` is not on the path. Every workflow that runs a script sets up
+`actions/setup-python` (`python-version: '3.x'`) first, so `python` is Python 3
+there too.
 
 ### scripts/migrations.py
 
@@ -147,9 +151,9 @@ that anything still passes.
 
 One job, `test`, in this order, so the cheapest signal arrives first:
 
-1. `python3 -m unittest discover -s scripts -p "test_*.py"` — milliseconds, no build.
+1. `python -m unittest discover -s scripts -p "test_*.py"` — milliseconds, no build.
 2. `dotnet restore src/<Prefix>.<Name>.sln`
-3. `python3 scripts/vulnerabilities.py` — needs the resolved graph and nothing else.
+3. `python scripts/vulnerabilities.py` — needs the resolved graph and nothing else.
 4. `dotnet build --configuration Release --no-restore` — once, so both test steps use `--no-build`.
 5. `dotnet test --filter "Category=Unit" --collect:"XPlat Code Coverage"`
 6. `dotnet test --filter "Category=Functional" --collect:"XPlat Code Coverage"` —
@@ -157,7 +161,7 @@ One job, `test`, in this order, so the cheapest signal arrives first:
    the job must stay on `ubuntu-latest`.
 7. Install `dotnet-reportgenerator-globaltool` and add `$HOME/.dotnet/tools` to
    `$GITHUB_PATH` — `setup-dotnet` does not.
-8. `python3 scripts/coverage.py --report-only`
+8. `python scripts/coverage.py --report-only`
 9. Upload `docs/coverage-report` as `coverage-report`, and `**/TestResults/*.trx`,
    both with `if: always()` — a coverage failure is exactly the run whose report
    somebody needs to open.
@@ -175,7 +179,7 @@ un-requires it.
 
 ### check-openapi.yml
 
-Runs `python3 scripts/openapi.py --check` and fails when the committed document
+Runs `python scripts/openapi.py --check` and fails when the committed document
 is stale. Without it a controller change keeps being published with the old
 document, because the docs site only rebuilds on changes under `docs/`.
 
@@ -207,7 +211,10 @@ successful Tests run triggered by a `push` continues; check
 branch named `main` could deploy the site.
 
 The `build` job checks out with `submodules: recursive` (the Docsy theme) and
-`fetch-depth: 0` (`enableGitInfo`), runs `npm install` in `docs/themes/docsy`,
+`fetch-depth: 0` (`enableGitInfo`), runs `npm run install:theme-deps` in
+`docs/themes/docsy` (Docsy 0.17 and later have no `postinstall`, so a plain
+`npm install` leaves the theme's own dependencies — Bootstrap, Font Awesome —
+missing and the build fails on the SCSS imports),
 sets up Hugo Extended, runs `actions/configure-pages` for the base URL, downloads
 the `coverage-report` artifact from the latest successful `tests.yml` run pushed
 to `main` into `docs/coverage-report` (failing rather than publishing without
@@ -219,19 +226,33 @@ Permissions: `contents: read`, `pages: write`, `id-token: write`, `actions: read
 
 ## docs/ — the Hugo site
 
-Docsy as a git submodule at `docs/themes/docsy`:
+Docsy as a git submodule at `docs/themes/docsy`, pinned to its latest release
+tag — a submodule on Docsy's default branch moves under the site with every
+`git submodule update --remote`. Find the tag (the highest `vX.Y.Z`, skipping
+anything with a pre-release suffix), then add and pin:
 
 ```bash
-git submodule add https://github.com/google/docsy.git docs/themes/docsy
+git ls-remote --tags https://github.com/docsy/docsy.git
+git submodule add https://github.com/docsy/docsy.git docs/themes/docsy
+git -C docs/themes/docsy checkout v<latest>
+git add docs/themes/docsy
 ```
 
-Docsy ships the theme in a `theme/` subdirectory of its repository (v0.16.0+),
-so `hugo.toml` sets `theme = 'docsy/theme'`, not `'docsy'`.
+The repository is `docsy/docsy` (it moved from `google/docsy`, which only
+redirects). Check that the tag's `package.json` has an `install:theme-deps`
+script — every release from v0.17.0 does — since the workflow and
+`CONTRIBUTING.md` run it. Docsy ships the theme in a `theme/` subdirectory of its
+repository (v0.16.0+), so `hugo.toml` sets `theme = 'docsy/theme'`, not `'docsy'`.
 
 `docs/hugo.toml` sets `baseURL` to `https://<owner>.github.io/<repo>/`,
-`contentDir = 'content/en'`, `github_repo = 'https://github.com/<owner>/<repo>'`,
-`github_branch = 'main'` and `github_subdir = 'docs'` under `[params]`, and the
-`[module]` mounts below. **Declaring any mount replaces Hugo's defaults**, so
+`contentDir = 'content/en'`, and under `[params]` `github_repo = '<repo-url>'`,
+`github_branch = 'main'`, `github_subdir = 'docs'` and `repo_file_base` — the
+file-link base for `main` from `SKILL.md` step 3 (`<repo-url>/blob/main` on GitHub,
+`<repo-url>/src/branch/main` on Forgejo / Gitea, `<repo-url>/-/blob/main` on GitLab),
+which `repo-file.html` points the rendered files' relative links at — and the
+`[module]` mounts below. The `baseURL`, `build-docs.yml` and the Pages settings are
+GitHub Pages'; on another forge, say in the report that the site needs that host's
+own pages setup. **Declaring any mount replaces Hugo's defaults**, so
 every directory the site relies on is mounted explicitly — the content, the
 project stylesheet under `assets/`, the coverage report and the OpenAPI
 document — before the two root files:
@@ -271,8 +292,9 @@ testing page, no branching or release page, no release history. Instead, copying
 `files/` to the repository root adds:
 
 - `docs/layouts/_shortcodes/repo-file.html` — renders a mounted root file, drops
-  its H1 (the page has a title) and points its relative links at the file on
-  GitHub, using `github_repo` and `github_branch`;
+  its H1 (the page has a title) and points its relative links at the file in the
+  repository, using `repo_file_base` (falling back to GitHub's
+  `github_repo` + `/blob/` + `github_branch`);
 - `docs/content/en/docs/changelog/_index.md` and `contributing/_index.md` — one
   `{{< repo-file "…" >}}` call each, weighted 900 and 1000 so they sit last in
   the sidebar.

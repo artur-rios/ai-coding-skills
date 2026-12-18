@@ -132,7 +132,9 @@ services:
       - "host.docker.internal:host-gateway"
 
     environment:
-      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      # Production when the env file names none -- the aspnet image's own default, and the one that
+      # fails closed: no Swagger, no developer exception page, no EF sensitive-data logging.
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
 
       # The connection string is assembled from parts so an environment only has to state what
       # actually differs. DB_CONNECTION_EXTRA appends anything Npgsql accepts and this file should
@@ -220,15 +222,17 @@ DB_CONNECTION_EXTRA=
 
 # Comma-separated origins allowed to call the API from a browser (scheme + host + port, exactly as
 # the browser sends them). With no entry, the same-origin policy refuses every cross-origin request,
-# which is the safe default for an API that hands out and honours credentials.
+# which is the safe default.
 <NAME>_CORS_ALLOWED_ORIGINS=
 
-# Its own secret -- a shared environment must not be able to mint tokens the others accept.
+# Its own secret -- a shared environment must not be able to mint tokens the others accept. At least
+# 32 bytes, e.g. `openssl rand -base64 48` (PowerShell:
+# [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))).
 <NAME>_AUTH_TOKEN_SECRET=
 
 # The key a rotation has moved off but not yet withdrawn. Tokens signed with it stay valid while it
 # is set, so replacing the secret above does not sign everybody out. Clear it one token lifetime
-# after the rotation. Leave empty when not rotating.
+# after the rotation. Leave empty when not rotating; when set, the same 32-byte minimum applies.
 <NAME>_AUTH_TOKEN_SECRET_PREVIOUS=
 <NAME>_AUTH_TOKEN_ISSUER=<name>
 <NAME>_AUTH_TOKEN_AUDIENCE=<name>

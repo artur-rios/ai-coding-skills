@@ -3,6 +3,8 @@
 {
   "config": {
     "MD013": false, // line length: paragraphs are one line each, or wrapped by hand at any width
+    // duplicate headings: only among siblings, since every CHANGELOG release repeats `### Added`, `### Changed`, …
+    "MD024": { "siblings_only": true },
     "MD060": false, // table column style: the tables are written compact (`| a | b |`), not padded into aligned columns
     // hard tabs: not in prose, but code blocks keep them where the language's formatter writes them (Go)
     "MD010": { "code_blocks": false },

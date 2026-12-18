@@ -43,7 +43,8 @@ is also what keeps it consistent when
 
 ## The naming rule
 
-Each test name has exactly three PascalCase segments joined by underscores:
+Each test name has exactly three Given-When-Then segments, spelled the language's way — in C#, PascalCase joined by
+underscores:
 
 ```text
 Given<PreconditionOrState>_When<ActionUnderTest>_Then<ExpectedOutcome>

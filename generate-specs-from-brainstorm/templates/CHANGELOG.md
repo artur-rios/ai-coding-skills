@@ -15,8 +15,10 @@ adds a compare link at the bottom.
 
 Substitutions:
   {{Project Name}}   the same project name the README uses
-  {{owner}}/{{repo}} the GitHub repository; if Phase 1 recorded a non-GitHub host,
-                     use that host's equivalent "commits on develop" URL
+  {{owner}}/{{repo}} the GitHub repository; if the Tracker line of
+                     initial/Workflow.md (its {{tracker}}) names a host other
+                     than GitHub, use that host's equivalent "commits on
+                     develop" URL
 
 Until the first release is tagged, the Unreleased link points at the commits on
 `develop`. After the first release it becomes a compare link from the latest tag:

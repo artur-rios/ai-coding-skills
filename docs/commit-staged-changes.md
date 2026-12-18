@@ -51,13 +51,15 @@ Optional body explaining what and why, imperative mood, wrapped at
 ## How it works
 
 1. **Identify** the target repo (current directory by default, `-C <path>` for a
-   named one).
+   named one), stop if a merge or rebase is in progress, and pick up the
+   repository's own commit convention if it documents one — it wins.
 2. **Inspect** the staged changes with `git diff --cached --stat` and
    `git diff --cached`; stop if nothing is staged.
 3. **Choose the type** that matches the primary staged change.
 4. **Write the subject** under the 50-char, lowercase, imperative rules.
 5. **Write a body** only when the change isn't self-explanatory, wrapped at 72.
-6. **Commit** via a temp message file and `git commit -F` (reliable on Windows).
+6. **Commit** via a temp message file (UTF-8, no byte order mark) and `git commit -F`; a failing hook stops it,
+   never `--no-verify`.
 7. **Report** the final message and the new commit.
 
 ## What it refuses to do

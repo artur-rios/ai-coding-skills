@@ -6,16 +6,21 @@ name: Publish Package
 #   e.g.  MyLib.Core@2.0.0
 #         MyLib.Extras@1.0.0
 # The tag names which package to publish and at which version; the version
-# must match that project's <Version>. Packages are versioned independently,
+# must match that project's Version. Packages are versioned independently,
 # so tag each release separately (dependencies first). Tags are created on
 # main, after the release/* pull request that bumped the versions is merged;
 # a tag whose commit is not on main is rejected.
+#
+# nuget.org: Trusted Publishing. A policy on nuget.org trusts this repository
+# and this workflow file, and the NUGET_USER secret holds the nuget.org profile
+# name (not the email); no long-lived API key is stored.
 #
 # Manual runs: use "Run workflow" and supply the package id and version.
 
 permissions:
   contents: read
   packages: write
+  id-token: write # Trusted Publishing on nuget.org
 
 on:
   push:
@@ -104,16 +109,19 @@ jobs:
         env:
           CSPROJ: ${{ steps.proj.outputs.csproj }}
           WANT: ${{ steps.resolve.outputs.version }}
+          DOTNET_NOLOGO: 'true'
         run: |
           set -euo pipefail
-          CS_VERSION=$(grep -oP '<Version>\K[^<]+' "$CSPROJ" | head -1)
-          echo "Project <Version>: ${CS_VERSION:-<none>}  requested: $WANT"
-          if [ -z "${CS_VERSION:-}" ]; then
-            echo "No <Version> element found in $CSPROJ." >&2
+          # The evaluated Version, wherever it is set: the csproj,
+          # Directory.Build.props, or <VersionPrefix>.
+          CS_VERSION=$(dotnet msbuild "$CSPROJ" -getProperty:Version)
+          echo "Project Version: ${CS_VERSION:-<none>}  requested: $WANT"
+          if [ -z "$CS_VERSION" ]; then
+            echo "$CSPROJ evaluates to no Version. Set <Version> in the project." >&2
             exit 1
           fi
           if [ "$CS_VERSION" != "$WANT" ]; then
-            echo "Version mismatch: $CSPROJ has <Version>$CS_VERSION</Version> but the tag/input requests $WANT." >&2
+            echo "Version mismatch: $CSPROJ has Version $CS_VERSION but the tag/input requests $WANT." >&2
             echo "Bump the project <Version> to match the tag (or tag the correct version) and retry." >&2
             exit 1
           fi
@@ -126,15 +134,26 @@ jobs:
       - name: Pack
         env:
           CSPROJ: ${{ steps.proj.outputs.csproj }}
+          # GitHub Packages links the package to the repository through this URL.
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
           dotnet pack "$CSPROJ" \
             --configuration Release \
             --no-restore \
+            -p:RepositoryUrl="$REPOSITORY_URL" \
             -o packages
+
+      # Trusted Publishing: exchanges the workflow's OIDC token for a
+      # short-lived nuget.org API key.
+      - name: Log in to nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
 
       - name: Publish to nuget.org
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push packages/*.nupkg \
             --api-key "$NUGET_API_KEY" \

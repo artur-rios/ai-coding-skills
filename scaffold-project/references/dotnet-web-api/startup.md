@@ -52,6 +52,7 @@ Two `using`s are easy to miss and both fail at compile time:
 `JwtConfiguration` / `JwtHandler` / `JwtKey`.
 
 ```csharp
+using System.Text;
 using System.Threading.RateLimiting;
 using <Prefix>.<Name>.Data.Configuration;
 using <Prefix>.<Name>.Data.Seeding;
@@ -101,6 +102,7 @@ public class Startup : WebApiStartup
     private const string TokenSecretEnvironmentVariable = "<NAME>_AUTH_TOKEN_SECRET";
     private const string PreviousTokenSecretEnvironmentVariable = "<NAME>_AUTH_TOKEN_SECRET_PREVIOUS";
     private const double DefaultTokenExpirationInSeconds = 3600;
+    private const int MinimumSecretBytes = 32;
 
     private const string CorsAllowedOriginsEnvironmentVariable = "<NAME>_CORS_ALLOWED_ORIGINS";
     private const string CorsPolicyName = "<Name>FrontEnds";
@@ -116,7 +118,7 @@ public class Startup : WebApiStartup
     {
         // Before anything else, so every later step has somewhere to log. LoadConfiguration has not
         // run yet — Build runs it — which is why ConfigureLogging reads its settings straight from
-        // the process environment (see references/dotnet-web-api/observability.md).
+        // the process environment, never from Environments/.env.*.
         ConfigureLogging();
         Builder.Host.UseSerilog();
 
@@ -305,8 +307,10 @@ scanning: it hides a missing validator until runtime.
     private void AddDependencies()
     {
         // EF diagnostics expose parameter and column values — password hashes, salts, e-mails — so
-        // they stay off in production.
-        var diagnosticsEnabled = !Builder.Environment.IsProduction();
+        // they are on only in the two developer environments, named. Not !IsProduction(): that turns
+        // them on in Staging, in a misspelt environment, in anything nobody classified — and an
+        // environment we fail to classify is treated as production.
+        var diagnosticsEnabled = Builder.Environment.IsDevelopment() || Builder.Environment.IsEnvironment("Local");
 
         Builder.Services.AddSingleton(new DbContextDiagnosticsOptions
         {
@@ -377,14 +381,16 @@ the pipeline adds no CORS middleware at all.
 
         Log.Information("Allowing cross-origin requests from {Origins}", origins);
 
-        // Credentials are allowed because a front end sends the bearer token the API issued. That is
-        // also why the origin list has to be explicit: AllowAnyOrigin and AllowCredentials are
-        // mutually exclusive by specification, precisely to stop this combination from existing.
+        // No AllowCredentials: a front end sends the bearer token in the Authorization header, which
+        // needs only the header to be allowed. CORS credentials mode is for cookies, HTTP
+        // authentication and client certificates, none of which this API reads — enabling it would
+        // let a listed origin's page ride whatever ambient credentials the browser holds. The origin
+        // list stays explicit all the same: which front ends may call the API is a decision, not a
+        // wildcard.
         Builder.Services.AddCors(cors => cors.AddPolicy(CorsPolicyName, policy => policy
             .WithOrigins(origins)
             .AllowAnyMethod()
-            .AllowAnyHeader()
-            .AllowCredentials()));
+            .AllowAnyHeader()));
 
         Options.CorsPolicy = CorsPolicyName;
     }
@@ -409,8 +415,10 @@ endpoints without `[RoleRequirement]` are simply open.
         // container; JwtTokenValidator additionally needs JwtConfiguration, JwtHandler, and a claims
         // mapper. The non-generic overload registers DefaultAuthenticatedUserMapper, which maps Id
         // and RoleId through TokenClaimKeys — exactly what this API needs, so it writes no mapper of
-        // its own (see references/dotnet-web-api/security.md). Defaults are kept otherwise — app JWT only, read
-        // from the Authorization header, user rebuilt from claims — so no database read per request.
+        // its own until a token has to carry more than id and role (then: an IAuthenticatedUserMapper
+        // and the generic AddTokenAuthentication<TMapper>). Defaults are kept otherwise — app JWT
+        // only, read from the Authorization header, user rebuilt from claims — so no database read
+        // per request.
         Builder.Services.AddSingleton(BuildJwtConfiguration());
         Builder.Services.AddSingleton<JwtHandler>();
         Builder.Services.AddTokenAuthentication(options =>
@@ -429,9 +437,10 @@ endpoints without `[RoleRequirement]` are simply open.
 
 ```csharp
     /// <summary>
-    ///     Reads the token settings from the environment. The signing secret is required: with an
-    ///     empty one every authenticated request dies inside the token validator with an opaque
-    ///     IDX10703, so a missing secret fails startup instead.
+    ///     Reads the token settings from the environment. The signing secret is required, and at
+    ///     least <see cref="MinimumSecretBytes" /> bytes long: with an empty one every authenticated
+    ///     request dies inside the token validator with an opaque IDX10703, and with a shorter one
+    ///     HS256 refuses the key (IDX10720) — so either fails startup instead.
     /// </summary>
     /// <remarks>
     ///     This throw is the sanctioned kind — start-up misconfiguration, with no request in flight
@@ -461,6 +470,8 @@ endpoints without `[RoleRequirement]` are simply open.
                 "validate tokens without a signing secret.");
         }
 
+        EnsureSecretIsLongEnough(TokenSecretEnvironmentVariable, secret);
+
         var expiration = double.TryParse(
             Environment.GetEnvironmentVariable(TokenExpirationEnvironmentVariable),
             out var configuredExpiration)
@@ -473,6 +484,8 @@ endpoints without `[RoleRequirement]` are simply open.
 
         if (!string.IsNullOrWhiteSpace(previousSecret) && previousSecret != secret)
         {
+            EnsureSecretIsLongEnough(PreviousTokenSecretEnvironmentVariable, previousSecret);
+
             keys.Add(new JwtKey("previous", previousSecret));
         }
 
@@ -485,6 +498,23 @@ endpoints without `[RoleRequirement]` are simply open.
         {
             Keys = keys
         };
+    }
+
+    /// <summary>
+    ///     HS256 needs a key of at least 256 bits; IdentityModel refuses a shorter one, but only when
+    ///     the first token is signed or validated. Counted in UTF-8 bytes, because that is how the
+    ///     secret becomes a key.
+    /// </summary>
+    private static void EnsureSecretIsLongEnough(string variable, string secret)
+    {
+        var length = Encoding.UTF8.GetByteCount(secret);
+
+        if (length < MinimumSecretBytes)
+        {
+            throw new InvalidOperationException(
+                $"Environment variable '{variable}' is {length} bytes long; HS256 needs at least " +
+                $"{MinimumSecretBytes}. Generate one with `openssl rand -base64 48`.");
+        }
     }
 ```
 
@@ -779,13 +809,14 @@ Everything the API reads from the environment when it runs from source. Copy to
 
 ```bash
 # Search Path stays public. The entities still live in the <name> schema (AppDbContext's default
-# schema); naming that schema here fails on a fresh database with 3F000 — see references/dotnet-web-api/docker.md.
+# schema); naming that schema here fails on a fresh database with 3F000 — docker-compose.yml explains why.
 <NAME>_DATA_CONNECTIONSTRING=Host=localhost;Port=5432;Database=<name>;Username=;Password=;Search Path=public
 <NAME>_DATA_DATABASETYPE=PostgreSql
 
-# Required. The API refuses to start without it.
+# Required. The API refuses to start without it. At least 32 bytes, e.g. `openssl rand -base64 48`
+# (PowerShell: [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))).
 <NAME>_AUTH_TOKEN_SECRET=
-# Set only during a rotation; clear it one token lifetime afterwards.
+# Set only during a rotation; clear it one token lifetime afterwards. Same length rule.
 <NAME>_AUTH_TOKEN_SECRET_PREVIOUS=
 <NAME>_AUTH_TOKEN_ISSUER=<name>
 <NAME>_AUTH_TOKEN_AUDIENCE=<name>
@@ -796,11 +827,14 @@ Everything the API reads from the environment when it runs from source. Copy to
 <NAME>_MASTER_USER_PASSWORD=
 
 # Comma-separated origins allowed to call the API from a browser. Empty refuses every
-# cross-origin request, which is the safe default for an API that honours credentials.
+# cross-origin request, which is the safe default.
 <NAME>_CORS_ALLOWED_ORIGINS=
-
-<NAME>_LOG_DIRECTORY=logs
 ```
+
+`<NAME>_LOG_DIRECTORY` is deliberately absent: logging is configured before this
+file is loaded, so the variable is read from the process environment only — set
+it in the shell, the launch profile or the container (the Dockerfile sets
+`/app/logs`). Written here, it would look like a setting and change nothing.
 
 ## Properties/launchSettings.json
 

@@ -14,10 +14,17 @@ id** in kebab-case (e.g. `order-service`).
 | "Java or Kotlin?" — skip if the request said | Java |
 | "Gradle (Kotlin DSL) or Maven?" | Gradle (Kotlin DSL) |
 | "Group id? (reverse domain, e.g. `com.acme`)" | none — ask; never invent `com.example` |
-| "Java version?" | the default the Initializr metadata offers — but no newer than the JDK installed (`java -version`): the Gradle toolchain does not download one, so a newer version breaks the build |
+| "Java version?" | the major version of the installed JDK (`java -version`) when the Initializr metadata's `javaVersion` values list it; otherwise none — ask |
 | "Starters beyond `web`, `actuator` and `validation`? (e.g. `data-jpa`, `postgresql`, `security`, `flyway`)" | none |
 
 The package name is `<group id>.<artifact id without dashes>` (`com.acme.orderservice`).
+
+Why the Java version follows the installed JDK: the Gradle build declares a **toolchain**, which needs
+a JDK of exactly that major version, and the Initializr's `settings.gradle.kts` configures no
+repository to download one from. Another version — older or newer — builds with Gradle only if that
+JDK is installed too; say so when the user picks one. (The `org.gradle.toolchains.foojay-resolver-convention`
+plugin in `settings.gradle.kts` would let Gradle download it; this skill does not add it.) Maven has no
+such limit: it compiles for an older `--release` on a newer JDK.
 
 ## Generate
 
@@ -29,6 +36,11 @@ tmp=$(mktemp -d)
 curl -fsSL -H "Accept: application/vnd.initializr.v2.2+json" https://start.spring.io > "$tmp/initializr.json"
 ```
 
+```powershell
+$tmp = (New-Item -ItemType Directory (Join-Path $env:TEMP "initializr-$(New-Guid)")).FullName
+curl.exe -fsSL -H "Accept: application/vnd.initializr.v2.2+json" https://start.spring.io -o "$tmp\initializr.json"
+```
+
 Check every starter the user named against `dependencies.values[].values[].id` in it. Then generate
 into an empty temporary directory and extract there — a downloaded archive is unpacked in a directory
 of its own, never straight into the repository:
@@ -36,16 +48,32 @@ of its own, never straight into the repository:
 ```bash
 curl -fsSL https://start.spring.io/starter.zip \
   -d type=gradle-project-kotlin -d language=java \
-  -d groupId=<group id> -d artifactId=<artifact id> -d name=<artifact id> \
-  -d description="<description>" -d packageName=<package name> \
+  -d groupId=<group id> -d artifactId=<artifact id> --data-urlencode "name=<artifact id>" \
+  --data-urlencode "description=<description>" -d packageName=<package name> \
   -d javaVersion=<java version> \
   -d dependencies=web,actuator,validation<,extras> \
   -o "$tmp/starter.zip"
 mkdir "$tmp/starter" && unzip -q "$tmp/starter.zip" -d "$tmp/starter"
 ```
 
+```powershell
+curl.exe -fsSL https://start.spring.io/starter.zip `
+  -d type=gradle-project-kotlin -d language=java `
+  -d groupId=<group id> -d artifactId=<artifact id> --data-urlencode "name=<artifact id>" `
+  --data-urlencode "description=<description>" -d packageName=<package name> `
+  -d javaVersion=<java version> `
+  -d "dependencies=web,actuator,validation<,extras>" `
+  -o "$tmp\starter.zip"
+Expand-Archive "$tmp\starter.zip" -DestinationPath "$tmp\starter"
+```
+
+`--data-urlencode` keeps a description with `&`, `=` or `+` whole — a plain `-d` cuts it at the first
+`&`. In PowerShell, call `curl.exe` (not the `curl` alias) and quote the `dependencies` list: a bare
+comma would split it into separate arguments.
+
 `type` is `gradle-project-kotlin`, `gradle-project` or `maven-project`; `language` is `java` or
-`kotlin`. Move the extracted tree into the repository root, then delete `HELP.md` — the root README
+`kotlin`. Move the extracted tree into the repository root (PowerShell:
+`Get-ChildItem -Force "$tmp\starter" | Move-Item -Destination .`), then delete `HELP.md` — the root README
 replaces it — and the Initializr's `.gitattributes`, which `templates/.gitattributes` replaces in
 step 6 (it already pins `*.bat` / `*.cmd` to CRLF and `gradlew` to LF).
 
@@ -60,6 +88,13 @@ mkdir -p tests
 mv src/test/java tests/java              # Kotlin: src/test/kotlin → tests/kotlin
 if [ -d src/test/resources ]; then mv src/test/resources tests/resources; else mkdir -p tests/resources && touch tests/resources/.gitkeep; fi
 rmdir src/test
+```
+
+```powershell
+New-Item -ItemType Directory -Force tests | Out-Null
+Move-Item src/test/java tests/java              # Kotlin: src/test/kotlin → tests/kotlin
+if (Test-Path src/test/resources) { Move-Item src/test/resources tests/resources } else { New-Item -ItemType Directory tests/resources | Out-Null; New-Item -ItemType File tests/resources/.gitkeep | Out-Null }
+Remove-Item src/test
 ```
 
 and point the build at them.
@@ -136,8 +171,10 @@ Add the build's own output to the root `.gitignore` if the generated one doesn't
 
 ## CONTRIBUTING fill-ins
 
-- **Prerequisites:** `- A JDK <version> or later, e.g. [Eclipse Temurin](https://adoptium.net/)` — the
-  Gradle / Maven wrapper in the repository brings the build tool itself.
+- **Prerequisites:** Gradle → `- A JDK <version>, e.g. [Eclipse Temurin](https://adoptium.net/) — the
+  Gradle toolchain builds with exactly that version`; Maven → `- A JDK <version> or later, e.g.
+  [Eclipse Temurin](https://adoptium.net/)`. The Gradle / Maven wrapper in the repository brings the
+  build tool itself.
 - **Build:** `./gradlew build -x test` (or `./mvnw -DskipTests package`).
 - **Testing:**
 
@@ -163,6 +200,12 @@ Add the build's own output to the root `.gitignore` if the generated one doesn't
 ./gradlew build                                        # compiles, runs the context test from tests/java
 ./gradlew test --rerun
 grep -ho 'tests="[0-9]*"' build/test-results/test/*.xml   # must print tests="1"
+```
+
+```powershell
+.\gradlew.bat build
+.\gradlew.bat test --rerun
+(Select-String -Path build/test-results/test/*.xml -Pattern 'tests="[0-9]*"').Matches.Value   # must print tests="1"
 ```
 
 Gradle prints no test count, and when the source set did not move the test task is `NO-SOURCE` and

@@ -62,6 +62,12 @@ Ask for it with phrases like "scaffold a new project", "bootstrap a .NET web API
 library", "new dotnet API with the heimdall structure", "start a Spring Boot service", "new React app
 with shadcn", "set up a Rust crate", or "create a Flutter app".
 
+It is also the next step after **generate-specs-from-brainstorm**: that skill's foundation issue (M-01)
+hands the repository over, holding only its documents — `initial/`, `requirements/`, and a root README,
+CHANGELOG and CONTRIBUTING. `scaffold-project` leaves `initial/` and `requirements/` untouched and asks,
+for each of the three root documents, whether to keep it (merging the scaffold's sections in) or replace
+it. With no specifications yet, run generate-specs-from-brainstorm first if you want them.
+
 Skip it when you're adding to an existing repository — it stops if it finds a project manifest
 (`.sln`, `.csproj`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `build.gradle*`,
 `pubspec.yaml`, `go.mod`). If any file it would write already exists, it names each one and asks before
@@ -79,11 +85,12 @@ Questions and file creation are never interleaved.
 |---|---|---|
 | Technology | ".NET, Spring Boot, Python, Node.js / TypeScript, React (shadcn/ui), Angular (spartan/ui), Rust, Flutter — or another one?" | Only if the request doesn't name it |
 | Kind | The stack's kind question — for .NET: Web API (layered or minimal), NuGet library, or another template | Only if the request doesn't say |
-| Name | In the stack's naming form (PascalCase for .NET, kebab-case for npm / Cargo, snake_case for Dart) | Always |
+| Name | In the stack's naming form (PascalCase for .NET, kebab-case for npm / Cargo / PyPI distribution names and Spring artifact ids, snake_case for Dart packages) | Always |
 | Description | One sentence | Always |
-| License | Artur Rios Attribution License (default), MIT, AGPL, or Custom Commercial (with follow-ups) | Always |
-| Repository | GitHub owner/repo | Only when there is no git remote |
-| Stack questions | e.g. .NET prefix and DDD layout; NuGet metadata; Spring language, build tool and group id; Flutter org and platforms | Per the stack reference |
+| License | Artur Rios Attribution License, MIT, AGPL, or Custom Commercial (with follow-ups). The default is the Artur Rios Attribution License when the author (`git config user.name`) is Artur Rios, and MIT under the author's name otherwise | Always |
+| Repository | owner/repo, and the host when it isn't GitHub | Only when there is no git remote |
+| Link form | Whether links use `https://<host>/<owner>/<repo>` | Only when the remote's host isn't github.com |
+| Stack questions | e.g. .NET prefix and DDD layout; NuGet metadata; Spring language, build tool, group id and Java version (the installed JDK's, so the Gradle toolchain finds it); Flutter org and platforms | Per the stack reference |
 
 ## Branching variants
 
@@ -93,7 +100,8 @@ Questions and file creation are never interleaved.
 | Anything else | **Application**: the version is the release branch name and its `v` tag; release branches are snapshots of `develop`. |
 
 The branch policy, the rulesets and the "Version tags" ruleset are listed in the report as remote
-setup for the user to do; the skill never pushes.
+setup for the user to do; the skill never pushes. Rulesets and the branch-policy workflow are
+GitHub's: on Forgejo, Gitea or GitLab the report names that host's branch protection and CI instead.
 
 ## The .NET layered Web API
 
@@ -122,7 +130,7 @@ errors are values, not exceptions; no try/catch in the request path — and its 
 | `references/flutter.md` | `flutter create --empty` into `src/`, the `tests/` path-dependency package. |
 | `references/other.md` | The fallback for any other stack. |
 | `templates/README.md`, `CHANGELOG.md`, `CONTRIBUTING.md` | The root documents, with stack fill-ins and library / application variants. |
-| `templates/LICENSE` | The Artur Rios Attribution License text. |
+| `templates/LICENSE` | The Artur Rios Attribution License text, used when that license is chosen. |
 | `templates/branch-policy-app.yml`, `branch-policy-library.yml` | The two branch policies; the library one takes a version file and pattern. |
 | `templates/.editorconfig`, `.gitattributes`, `.gitignore-shared` | The shared editor, line-ending and ignore settings. |
 | `templates/dotnet/.editorconfig`, `.gitignore` | The .NET editor rules and gitignore. |

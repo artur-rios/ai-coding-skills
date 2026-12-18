@@ -102,11 +102,14 @@ platform folders, `src/.gitignore` and `src/analysis_options.yaml`.
 
 ## Verify
 
+Run these in one shell, in order, starting from the repository root:
+
 ```bash
 cd src && flutter pub get && flutter analyze
 cd ../tests && flutter pub get && flutter analyze && flutter test unit widget
+cd ../src && flutter build web                      # one platform build: web when it is a platform
 ```
 
-and one platform build — `cd src && flutter build web` when web is a platform. The test run must
+(with another platform, `flutter build <platform>` on the last line). The test run must
 report **1 passed**. `tests/unit/` holds only a `.gitkeep` until the first unit test; the command still
 passes.

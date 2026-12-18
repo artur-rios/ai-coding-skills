@@ -64,27 +64,34 @@ the signals don't decide, the skill asks.
 
 ## How it works
 
-1. **Analyze the project** (no input): repo name from the git remote, the components and their stacks, library or
-   application, package ids and requirements, the configuration / run / deploy facts of an application, the tests
-   and any coverage tool, existing LICENSE / README / CHANGELOG / CONTRIBUTING / Hugo site, the tags, the branches
-   and workflows as they are, and the real public API for accurate usage examples.
-2. **Ask only the open questions** (batched): the kind (only when unclear)? License (only if none exists)?
-   Coverage report (only when there are tests and no report)? Mermaid diagrams? Versioning is SemVer unless the
-   repository documents another scheme.
+1. **Analyze the project** (no input): that there is code to document (else it stops and points at scaffold-project),
+   the GitHub repository and its default branch from the git remotes (a github.com remote when `origin` is another
+   host), the components and their stacks, library or application, package ids and requirements, the configuration /
+   run / deploy facts of an application, the tests and any coverage tool, existing LICENSE / README / CHANGELOG /
+   CONTRIBUTING / Hugo site (in any of Hugo's configuration formats), the tags, the branches and workflows as they
+   are (an existing Pages workflow included), and the real public API for accurate usage examples.
+2. **Ask only the open questions** (batched): the kind (only when unclear)? License (only if none exists)? Coverage
+   report (only when there are tests and no report)? Author site (new site only, when none is found)? Mermaid
+   diagrams? Versioning is SemVer unless the repository documents another scheme.
 3. **Decide structure**: write the overview from the analysis, build the package table or the application page
    set, and choose single- vs. multi-page docs.
 4. **Write the README** from the library or application skeleton, appending the fixed sections in order — and
    **CHANGELOG.md and CONTRIBUTING.md**, moving any contributor material and upgrade guides the README carried into
    them.
-5. **Create the license** if requested and none exists — the Artur Rios Attribution License by default.
-6. **Create or update the Hugo site** (`docs/package.json` with `@docsy/theme`, `hugo.toml` with the CHANGELOG /
+5. **Create the license** if requested and none exists — MIT by default, or the Artur Rios Attribution License
+   when the author is Artur Rios.
+6. **Create or update the Hugo site** (`docs/package.json` with `@docsy/theme` and Dart Sass pinned as
+   `sass-embedded`, so it builds the same on every OS through its npm scripts, `hugo.toml` with the CHANGELOG /
    CONTRIBUTING mounts, content under `content/en/`, the Changelog and Contributing pages and the `repo-file`
    shortcode). An existing site loses its Testing / Versioning / release-history / migration pages once their content
    lives in the root files.
-7. **Create the Pages workflow** (always — even when the site already existed), rebuilding when `CHANGELOG.md` or
-   `CONTRIBUTING.md` change, with the stack's coverage steps when a report is published.
-8. **Build the site once and report** what changed, what moved where, which sections were included and why, and the
-   preview command.
+7. **Create the Pages workflow** (always — even when the site already existed), on the default branch, rebuilding
+   when `CHANGELOG.md` or `CONTRIBUTING.md` change, with the stack's coverage steps when a report is published, Hugo
+   pinned to the version Docsy is tested with, and the base URL from `actions/configure-pages`. A workflow that
+   already deploys Pages is fixed in place, never renamed or duplicated — scaffold-project's `build-docs.yml` is left
+   as it is.
+8. **Build the site once** (and check the API page's Swagger UI URL sits under the site's base path) **and report**
+   what changed, what moved where, which sections were included and why, and the preview command.
 
 ## Conditional sections
 
@@ -102,7 +109,7 @@ the signals don't decide, the skill asks.
 | Write a plausible usage example | Reads the real entry points — a wrong example is the first thing a reader copies |
 | List the environment variables an app "probably" needs | Reads them from the config files and the code that reads them |
 | Infer the package id from the folder name | Reads it from the manifest; a wrong install line is a broken install |
-| Call every manifest a package | Applies the stack's publish rule; private, unpublished, test and sample projects are not packages |
+| Call every manifest a package | Applies the stack's publish rule; private projects, ones the user says will not be published, and test and sample projects are not packages |
 | Rewrite an existing README wholesale | Preserves what was hand-written and confirms before replacing substance |
 | Restate versions in the README | Shows them through registry badges, with every release in CHANGELOG.md |
 | Put build, test or release steps in the README | Writes them in CONTRIBUTING.md and links it |
@@ -115,13 +122,13 @@ the signals don't decide, the skill asks.
 |---|---|
 | `SKILL.md` | The skill instructions. |
 | `references/stacks.md` | Stack detection, the package-or-application rule per stack (with the .NET packable rule), install commands, badges, build / test / coverage commands, CI setup steps, and the application facts to read. |
-| `references/identity.md` | How author / owner / URL / badge fields are resolved from git. |
+| `references/identity.md` | How author / owner / site / URL / badge fields are resolved from git and the project. |
 | `references/readme-template.md` | Library and application README skeletons and tone. |
 | `references/fixed-sections.md` | Verbatim Upgrading / Changelog / Contributing / Legal blocks. |
 | `references/repo-files.md` | CHANGELOG.md and CONTRIBUTING.md templates, the library and application release models, and what moves into them. |
 | `references/hugo-setup.md` | Hugo site + Docsy npm package + `repo-file` shortcode + application pages + Pages workflow. |
 | `references/mermaid-types.md` | Common diagram types to offer, with examples. |
-| `references/licenses.md` | The default Artur Rios Attribution License text, and how to fetch and fill the standard ones. |
+| `references/licenses.md` | The Artur Rios Attribution License text (the default for the author's own projects), and how to fetch and fill MIT (the default otherwise) and the other standard ones. |
 
 ## What you get back
 

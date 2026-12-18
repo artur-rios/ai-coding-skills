@@ -83,8 +83,9 @@ from habit. A repository with several components gives each its own Build and Te
 - <anything else the build or tests need: Docker for Testcontainers, a database, Hugo + Node.js for the docs site>
 - Git
 
-<.NET only, optional: "Use the official [.NET CLI](https://learn.microsoft.com/en-us/dotnet/core/tools/) to build,
-test and publish the project. If you want, optional helper toolsets I built to facilitate these tasks are
+<.NET only, optional, and only in the author's own repositories — the author references/identity.md resolves is
+Artur Rios, whose first person "I built" is: "Use the official [.NET CLI](https://learn.microsoft.com/en-us/dotnet/core/tools/)
+to build, test and publish the project. If you want, optional helper toolsets I built to facilitate these tasks are
 available:" followed by the two links in references/identity.md.>
 
 ## Build
@@ -199,7 +200,7 @@ publish workflow — and write what the repository actually does:
 | Has neither a `branch-policy.yml` nor a `develop` branch | Describe its real flow, and recommend the develop/release model in the report — do not document a model that is not enforced. A fresh repository with the policy but no remote branches yet (one from **scaffold-project**) does enforce it: document it. |
 | Does not split its tests into kinds, or has one CI test job | Show the plain test command and say what the suite covers. |
 | Is a library with no publish workflow | Say how the package is actually published; for a .NET library point at `create-nuget-publish-workflow` in the report. |
-| Is a multi-package .NET library (`release.py`) | Step 1 bumps each changed package with `python scripts/release.py bump <project> {patch\|minor\|major}` and moves its entries into `## [<PackageId> <version>]`; step 2 tags with `python scripts/release.py tag <project>` and `push <project>` on `main`, dependencies first. |
+| Is a multi-package .NET library (`release.py`) | Step 1 bumps each changed package with `python3 scripts/release.py bump <project> {patch\|minor\|major}` and moves its entries into `## [<PackageId> <version>]`; step 2 tags with `python3 scripts/release.py tag <project>` and `push <project>` on `main`, dependencies first. On Windows, `py scripts/release.py` in place of `python3 scripts/release.py`. |
 | Is an application with migrations, a container image or a deploy workflow | Add how a release is deployed — the image tag, the workflow, who runs the migrations — to Releasing. |
 
 Take the commit-message examples from the repository's own `git log`, not invented ones. The author's libraries tag
