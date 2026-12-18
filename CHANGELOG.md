@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-18
+
 ### Added
 
 - `guide-step-by-step`, which walks the user through a task they carry out themselves, such as configuring an app on
@@ -199,5 +201,6 @@ instead of copying them, and the `develop` / `release/<version>` / `main` branch
 - `implement-use-case` and `implement-use-cases-batch` find the workflow documents with a `find` that really skips
   `node_modules` and `.git`.
 
-[Unreleased]: https://github.com/artur-rios/ai-coding-skills/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/artur-rios/ai-coding-skills/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/artur-rios/ai-coding-skills/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/artur-rios/ai-coding-skills/releases/tag/v1.0.0
