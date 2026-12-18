@@ -139,7 +139,10 @@ a scheduled run keeps every agent on the current skills. It refuses a clone with
 clone for installing only and do your editing elsewhere. The clone follows the branch it was cloned with: `main` holds
 the released skills.
 
-Linux (a systemd user timer, hourly):
+Each recipe below runs hourly. The skills change only with a release, so once a day is enough for most machines: the
+lines to change for a daily run follow each recipe.
+
+Linux (a systemd user timer):
 
 ```bash
 mkdir -p ~/.config/systemd/user
@@ -167,11 +170,15 @@ systemctl --user daemon-reload
 systemctl --user enable --now ai-coding-skills.timer
 ```
 
+Daily: in the `[Timer]` section, use `OnCalendar=daily` and `RandomizedDelaySec=1h`. To switch an installed timer,
+edit the file, then run `systemctl --user daemon-reload` and `systemctl --user restart ai-coding-skills.timer`.
+`Persistent=true` makes up a run the machine was off for.
+
 On a server, where nobody stays logged in, also run `sudo loginctl enable-linger "$USER"` so the timer runs without a
 session. `systemctl --user list-timers ai-coding-skills.timer` shows the next run, and
 `journalctl --user -u ai-coding-skills.service` the last ones.
 
-macOS (a launchd agent, hourly):
+macOS (a launchd agent):
 
 ```bash
 cat > ~/Library/LaunchAgents/net.techcraftsmen.ai-coding-skills.plist <<PLIST
@@ -196,16 +203,24 @@ PLIST
 launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/net.techcraftsmen.ai-coding-skills.plist
 ```
 
-Windows (a scheduled task, hourly):
+Daily: use `<integer>86400</integer>` for `StartInterval`. To switch an installed agent, run
+`launchctl bootout "gui/$(id -u)/net.techcraftsmen.ai-coding-skills"`, edit the file, and bootstrap it again.
+
+Windows (a scheduled task):
 
 ```powershell
 $script = "$env:LOCALAPPDATA\ai-coding-skills\sync-skills.ps1"
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
     -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$script`" -Update"
 $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 1)
-Register-ScheduledTask -TaskName 'ai-coding-skills' -Action $action -Trigger $trigger `
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName 'ai-coding-skills' -Action $action -Trigger $trigger -Settings $settings `
     -Description 'Update the ai-coding-skills clone and sync its skills to the agents'
 ```
+
+Daily: use `$trigger = New-ScheduledTaskTrigger -Daily -At 9am` instead. `-StartWhenAvailable` makes up a run the
+computer was off for. To switch an installed task, run `Set-ScheduledTask -TaskName 'ai-coding-skills' -Trigger
+$trigger` with the new trigger.
 
 Agents read their skill folders when a session starts, so a session already running picks up an update when it is
 restarted.
