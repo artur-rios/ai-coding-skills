@@ -10,6 +10,11 @@ Rules:
   - Every UC gets the full field table, a numbered main flow, and its alternative
     flows. AF numbering restarts at AF-01 inside each use case.
   - Every UC cites the FR-<AREA>-xx requirements it implements.
+  - Operational use cases the Operations & Infrastructure Document needs (a
+    health endpoint, a maintenance job) are specified HERE too, after the domain
+    use cases and continuing the numbering, and cite the IR-xx requirements they
+    deliver instead of FR-<AREA>-xx. The Operations & Infrastructure Document
+    links to them; it does not specify them.
   - Cover at minimum: not-found, unauthorized, and invalid-input alternative flows
     wherever they can occur.
 -->

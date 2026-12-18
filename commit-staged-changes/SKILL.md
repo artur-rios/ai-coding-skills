@@ -1,6 +1,6 @@
 ---
 name: commit-staged-changes
-description: Use when the user wants to commit the already-staged files in a repository with a well-formed message — a lowercase Conventional Commits subject (chore/feat/build/fix/docs) that follows the 50/72 rule (≤50-char subject, blank line, body wrapped at 72, imperative mood). Triggers on "commit the staged changes", "commit staged files", "make a commit", "commit this with a good message".
+description: Use when the user wants to commit the already-staged files in a repository with a well-formed message — a lowercase Conventional Commits subject (chore/feat/build/fix/docs) that follows the 50/72 rule (≤50-char subject, blank line, body wrapped at 72, imperative mood). A convention the repository documents itself (CONTRIBUTING, commitlint, its history) wins. Triggers on "commit the staged changes", "commit staged files", "make a commit", "commit this with a good message".
 ---
 
 # Commit Staged Changes
@@ -27,6 +27,7 @@ reading the changes.
 - Files are already staged (`git add` done) and the user wants them committed.
 
 Skip / adapt if:
+
 - **Nothing is staged** — report it and stop; do NOT `git add` on the user's
   behalf unless they explicitly ask you to stage files too.
 - The user wants you to stage, amend, push, or open a PR — those are separate
@@ -70,6 +71,17 @@ Create a todo per step.
 Default to the current working directory. If the user names another repo, run the
 git commands against it (`git -C <path> …`). Confirm it is a git repo.
 
+Run `git -C <repo> status`. If a merge, rebase, cherry-pick or revert is in
+progress, say so and stop: committing now would replace the merge message or land
+a commit in the middle of the rebase, and finishing it (`--continue`) is the user's
+call.
+
+Check whether the repository documents its own commit convention —
+`CONTRIBUTING.md`, a commitlint, `.czrc` or commitizen config — and read
+`git -C <repo> log --oneline -20`. Where it differs from this skill's rules (a
+required scope, a ticket prefix, another case or length rule), follow the
+repository's and say which you followed.
+
 ### 2. Inspect the staged changes — do not guess
 
 ```bash
@@ -108,7 +120,9 @@ body. An optional scope is allowed: `type(scope): description`.
 
 - Format: `type: short summary` (or `type(scope): short summary`).
 - **≤ 50 characters total**, including the `type:` prefix.
-- **All lower case.** No trailing period.
+- **All lower case**, except case-sensitive identifiers — file names, code
+  symbols (`SKILL.md`, `IPaymentGateway`) — which keep their spelling. No trailing
+  period.
 - **Imperative mood** — "add", "fix", "update", not "added"/"fixes"/"updating".
 
 Examples: `feat: add commit-staged-changes skill` ·
@@ -123,17 +137,29 @@ Examples: `feat: add commit-staged-changes skill` ·
 
 ### 6. Commit
 
-Write the message to a temp file and commit with `-F` — this avoids shell quoting
-and newline problems (especially on Windows/PowerShell) and preserves the exact
-line wrapping:
+Write the message to a temp file **outside the repository**, as UTF-8 **without**
+a byte order mark, and commit with `-F` — this avoids shell quoting and newline
+problems and preserves the exact line wrapping.
 
 ```bash
-# write the message to a scratch file first, then:
-git -C <repo> commit -F "<path to the message file>"
+f=$(mktemp)                    # then write the message to "$f"
+git -C <repo> commit -F "$f"
 ```
 
-Use a scratch path outside the repository so the message file is never picked up
-as an untracked file.
+```powershell
+$f = [IO.Path]::GetTempFileName()
+[IO.File]::WriteAllText($f, $message)   # UTF-8, no byte order mark
+git -C <repo> commit -F $f
+```
+
+In Windows PowerShell 5.1, never write the file with `>`, `Out-File` or
+`Set-Content -Encoding utf8`: the first two write UTF-16, which git rejects ("a NUL
+byte in commit log message"), and the third adds a byte order mark that ends up as
+the first character of the subject.
+
+If the commit fails — a pre-commit or commit-msg hook, signing — show the error and
+stop. Never retry with `--no-verify` or `--no-gpg-sign`, and never stage the files a
+hook reformatted, unless the user asks.
 
 Do not append tool/co-author trailers unless the user asks for them.
 
@@ -147,7 +173,7 @@ subject) so the user can confirm what landed.
 | Rule | Value |
 |---|---|
 | Subject length | ≤ 50 characters, including the `type:` prefix |
-| Subject case | all lower case, no trailing period |
+| Subject case | all lower case (identifiers keep their spelling), no trailing period |
 | Subject mood | imperative — "add", not "added" or "adds" |
 | Body wrap | 72 characters, after one blank line |
 | Body needed? | Only when the subject leaves a *why* unanswered |
@@ -156,7 +182,7 @@ subject) so the user can confirm what landed.
 
 ### Message template
 
-```
+```text
 type: concise lower-case summary under 50 chars
 
 Optional body explaining what changed and why, in the imperative

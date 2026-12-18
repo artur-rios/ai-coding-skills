@@ -6,7 +6,7 @@ the lower-cased schema/image name.
 
 ## Directory tree
 
-```
+```text
 .config/dotnet-tools.json
 .github/workflows/{tests,check-openapi,build-docs,branch-policy}.yml
 api-client/
@@ -81,7 +81,7 @@ read its Swagger configuration, and including it would make every solution-wide
 
 ## Project reference graph
 
-```
+```text
 Domain      → (nothing)
 Shared      → (nothing)
 Command     → Domain, Shared
@@ -104,23 +104,23 @@ Test projects reference their subject; `WebApi.Tests` references `WebApi`.
 
 ```bash
 # Source projects
-dotnet new classlib -n <Prefix>.<Name>.Domain  -o src/Domain/<Prefix>.<Name>.Domain
-dotnet new classlib -n <Prefix>.<Name>.Command -o src/Application/<Prefix>.<Name>.Command
-dotnet new classlib -n <Prefix>.<Name>.Query   -o src/Application/<Prefix>.<Name>.Query
-dotnet new classlib -n <Prefix>.<Name>.Shared  -o src/Application/<Prefix>.<Name>.Shared
-dotnet new classlib -n <Prefix>.<Name>.Data    -o src/Infrastructure/<Prefix>.<Name>.Data
-dotnet new webapi --use-controllers -n <Prefix>.<Name>.WebApi -o src/Presentation/<Prefix>.<Name>.WebApi
+dotnet new classlib -n <Prefix>.<Name>.Domain  -o src/Domain/<Prefix>.<Name>.Domain --framework net10.0
+dotnet new classlib -n <Prefix>.<Name>.Command -o src/Application/<Prefix>.<Name>.Command --framework net10.0
+dotnet new classlib -n <Prefix>.<Name>.Query   -o src/Application/<Prefix>.<Name>.Query --framework net10.0
+dotnet new classlib -n <Prefix>.<Name>.Shared  -o src/Application/<Prefix>.<Name>.Shared --framework net10.0
+dotnet new classlib -n <Prefix>.<Name>.Data    -o src/Infrastructure/<Prefix>.<Name>.Data --framework net10.0
+dotnet new webapi --use-controllers -n <Prefix>.<Name>.WebApi -o src/Presentation/<Prefix>.<Name>.WebApi --framework net10.0
 
 # Test projects
-dotnet new xunit -n <Prefix>.<Name>.Domain.Tests  -o tests/Domain/<Prefix>.<Name>.Domain.Tests
-dotnet new xunit -n <Prefix>.<Name>.Command.Tests -o tests/Application/<Prefix>.<Name>.Command.Tests
-dotnet new xunit -n <Prefix>.<Name>.Query.Tests   -o tests/Application/<Prefix>.<Name>.Query.Tests
-dotnet new xunit -n <Prefix>.<Name>.Shared.Tests  -o tests/Application/<Prefix>.<Name>.Shared.Tests
-dotnet new xunit -n <Prefix>.<Name>.Data.Tests    -o tests/Infrastructure/<Prefix>.<Name>.Data.Tests
-dotnet new xunit -n <Prefix>.<Name>.WebApi.Tests  -o tests/Presentation/<Prefix>.<Name>.WebApi.Tests
+dotnet new xunit -n <Prefix>.<Name>.Domain.Tests  -o tests/Domain/<Prefix>.<Name>.Domain.Tests --framework net10.0
+dotnet new xunit -n <Prefix>.<Name>.Command.Tests -o tests/Application/<Prefix>.<Name>.Command.Tests --framework net10.0
+dotnet new xunit -n <Prefix>.<Name>.Query.Tests   -o tests/Application/<Prefix>.<Name>.Query.Tests --framework net10.0
+dotnet new xunit -n <Prefix>.<Name>.Shared.Tests  -o tests/Application/<Prefix>.<Name>.Shared.Tests --framework net10.0
+dotnet new xunit -n <Prefix>.<Name>.Data.Tests    -o tests/Infrastructure/<Prefix>.<Name>.Data.Tests --framework net10.0
+dotnet new xunit -n <Prefix>.<Name>.WebApi.Tests  -o tests/Presentation/<Prefix>.<Name>.WebApi.Tests --framework net10.0
 
 # Tool project (outside the solution)
-dotnet new console -n <Prefix>.<Name>.OpenApiGen -o tools/<Prefix>.<Name>.OpenApiGen
+dotnet new console -n <Prefix>.<Name>.OpenApiGen -o tools/<Prefix>.<Name>.OpenApiGen --framework net10.0
 
 # Solution — in src/, classic format
 dotnet new sln --format sln -n <Prefix>.<Name> -o src
@@ -138,6 +138,17 @@ dotnet sln src/<Prefix>.<Name>.sln add \
   tests/Infrastructure/<Prefix>.<Name>.Data.Tests/<Prefix>.<Name>.Data.Tests.csproj \
   tests/Presentation/<Prefix>.<Name>.WebApi.Tests/<Prefix>.<Name>.WebApi.Tests.csproj
 ```
+
+`--framework net10.0` on every `dotnet new`: a template stamps the newest SDK installed
+on the machine, so with a .NET 11 SDK present a bare `dotnet new classlib` targets
+`net11.0`.
+
+**Each test project's `.csproj` is replaced entirely** by the one in
+`testing.md`, not edited. The `xunit` template — the only xUnit template the SDK
+ships; there is no built-in `xunit3` — writes an xUnit **v2** project (`xunit`
+2.9.x) with inline `Version` attributes. Its `xunit` reference collides with the
+xUnit v3 that `ArturRios.Util.Test` brings (CS0433 on every `Assert`), and central
+package management rejects the inline versions (NU1008).
 
 Delete the files the templates generate that this scaffold replaces:
 `Class1.cs` from each `classlib`, `UnitTest1.cs` from each `xunit` project, and

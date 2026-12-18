@@ -22,7 +22,13 @@ Content whose home is the README, `CONTRIBUTING.md` or `CHANGELOG.md` is **not c
 
 ## If a site already exists
 
-If `docs/hugo.toml` (or `docs/config.toml`) exists, do NOT re-init. Only:
+A Hugo site is there when `docs/` holds a `hugo.{toml,yaml,yml,json}`, a `config.{toml,yaml,yml,json}` or a
+`config/_default/` directory. The configuration snippets in this file are TOML; for a site configured in YAML or JSON,
+or split across `config/_default/`, translate each into the site's own format and file rather than adding a
+`hugo.toml` beside it (Hugo reads only one).
+
+If a site exists, do NOT re-init. Only:
+
 - Add/update content pages under `docs/content/en/docs/` to match the chosen structure (library pages or
   §Application pages), and their `weight` ordering. Keep pages the site already has that hold real content.
 - Remove contributor and release material from site pages (list above) — check that it now lives in
@@ -30,20 +36,24 @@ If `docs/hugo.toml` (or `docs/config.toml`) exists, do NOT re-init. Only:
   removed section.
 - Add the `repo-file` shortcode, the two mounts and the Changelog/Contributing pages (step 5) if missing.
 - Leave the theme installation alone unless broken. A site that still installs Docsy as a git submodule
-  (`docs/themes/docsy`) keeps working; mention the npm package in the report rather than migrating unasked.
+  (`docs/themes/docsy`) keeps working; mention the npm package in the report rather than migrating unasked. A
+  `docs/package.json` on Docsy 0.17 or later with no Dart Sass is broken: add `sass-embedded` as in step 2.
 - If the existing site uses a different theme, say so and ask before switching — swapping themes
   moves content directories and rewrites the config.
 - Still ensure the GitHub Actions workflow exists (step 7) — a site can exist without CI. Create it if
-  missing; fix it if it is stale (e.g. its `paths` miss `CHANGELOG.md` / `CONTRIBUTING.md`).
+  missing; fix it if it is stale (e.g. its `paths` miss `CHANGELOG.md` / `CONTRIBUTING.md`). Any workflow that
+  already uses `actions/deploy-pages` is the Pages workflow (step 7, *A Pages workflow already exists*).
 
 ## Creating from scratch
 
-Run from the repo root. Docsy needs **Hugo Extended** at the version its release requires (the release notes of the
-`@docsy/theme` version you install; Docsy 0.17 and later need **v0.160.1 or newer**), **Dart Sass** on the `PATH`
-(0.17 and later compile their SCSS with it — the standalone Dart Sass: `choco install sass`, `brew install sass/sass/sass`,
-`sudo snap install dart-sass`, or the release archive from <https://github.com/sass/dart-sass/releases>; the npm `sass`
-package cannot serve Hugo), and **Node.js ≥ 18**. Check `hugo version` and `sass --version` before building, and
-list Hugo Extended, Dart Sass and Node.js under the docs site in CONTRIBUTING's Prerequisites.
+Run from the repo root. Docsy needs **Hugo Extended** at a version its release supports (the release notes of the
+`@docsy/theme` version you install: Docsy 0.18 needs **v0.160.1 or newer** and is tested up to **v0.166.0**),
+**Dart Sass** (0.17 and later compile their SCSS with it) and **Node.js** at the active LTS release. Dart Sass comes
+from npm, the way Docsy's installation guide does it: `docs/package.json` pins the `sass-embedded` package (step 2),
+whose `sass` npm puts on the `PATH` of the package's scripts — so the site is always built through them
+(`npm run build`, `npm run serve` in `docs/`), never with a bare `hugo`, and nothing is installed system-wide. Check
+`hugo version` before building, and list Hugo Extended and Node.js under the docs site in CONTRIBUTING's
+Prerequisites (Dart Sass arrives with `npm ci`).
 
 ### 1. Init the site
 
@@ -72,28 +82,34 @@ Artur Rios Attribution License, the SPDX id such as `MIT` for a standard one):
     "serve": "hugo server"
   },
   "devDependencies": {
-    "@docsy/theme": "^0.18.0"
+    "@docsy/theme": "^0.18.0",
+    "sass-embedded": "1.106.1"
   }
 }
 ```
 
-Use the current release: check `npm view @docsy/theme version` and write that range. Docsy 0.17 and later run PostCSS
-only when the site has a `postcss.config.*`, so `autoprefixer`, `postcss` and `postcss-cli` are added only together
-with one — an older Docsy (0.16 and earlier, which an existing site may pin) still needs all three. Then install,
-which writes `docs/package-lock.json`:
+Use the current release: check `npm view @docsy/theme version` and write that range, and pin `sass-embedded`
+**exactly** (no `^`) at the Dart Sass version that release's notes name — 1.106.1 for Docsy 0.18 (Docsy's guide:
+`npm install --save-exact --save-dev sass-embedded@<version>`). Docsy 0.17 and later run PostCSS only when the site
+has a `postcss.config.*`, so `autoprefixer`, `postcss` and `postcss-cli` are added only together with one — an older
+Docsy (0.16 and earlier, which an existing site may pin) still needs all three. Then install, which writes
+`docs/package-lock.json`:
 
 ```bash
 (cd docs && npm install)
 ```
 
+```powershell
+Push-Location docs; npm install; Pop-Location
+```
+
 (`npm install --prefix docs` fails on Windows with npm 10 — ENOENT on the root `package.json`; `npm ci --prefix docs`
-works everywhere.) If Dart Sass can't be installed where the site is built, pin `"@docsy/theme": "^0.16.0"` with the
-three PostCSS packages instead, and say so in the report.
+works everywhere.)
 
 **Commit `docs/package-lock.json`** — CI installs with `npm ci`, which refuses to run without it. Ignore the rest of
 what the build produces; add to the root `.gitignore` the lines it doesn't already cover:
 
-```
+```text
 node_modules/
 # Hugo build output
 /docs/public/
@@ -104,8 +120,11 @@ node_modules/
 /docs/coverage-report/
 ```
 
-(The coverage lines only when a coverage report is published, and `/coverage/` only for the stacks whose command writes
-there — .NET and Rust; Gradle and Maven already ignore `build/` / `target/`.)
+(The coverage lines only when a coverage report is published. `/coverage/` stands for what the stack's coverage command
+(`references/stacks.md`) leaves outside `docs/coverage-report/`: `/coverage/` for .NET, Rust and Dart / Flutter
+(`coverage/lcov.info`), `/coverage.out` for Go in its place, `.coverage` for Python's pytest-cov when the project's
+`.gitignore` doesn't already have it; Gradle and Maven already ignore `build/` / `target/`, and Node.js writes straight
+into the report folder.)
 
 **Tools that scan the whole repository** pick up `docs/` once it holds a site: Tailwind CSS v4's automatic source
 detection adds Docsy's class names to the app's CSS, and a linter or type checker with no `include` may read
@@ -115,9 +134,12 @@ app to confirm its output did not change.
 
 ### 3. Write `docs/hugo.toml`
 
-Fill `<owner>`, `<repo>`, `<Project Title>`, `<one-line project description>`, `<author-name>`, `<author-site-url>`.
-The `coverage-report` mount and the Test Coverage navbar item apply only when the site publishes a coverage report
-into `docs/coverage-report` — omit both otherwise.
+Fill `<owner>`, `<repo>`, `<default-branch>` (`SKILL.md` step 1), `<Project Title>`, `<one-line project description>`,
+`<author-name>`, `<author-site-url>` and `<license-name>` — the title of the repository's license, e.g. `Artur Rios
+Attribution License` or `MIT License`. `baseURL` is the GitHub Pages base URL (`references/identity.md`) and only
+serves local builds: the workflow (step 7) passes the URL Pages reports. The `coverage-report` mount and the Test
+Coverage navbar item apply only when the site publishes a coverage report into `docs/coverage-report` — omit both
+otherwise.
 
 ```toml
 baseURL = 'https://<owner>.github.io/<repo>/'
@@ -182,11 +204,11 @@ locale = 'en-us'
       description = "<one-line project description>"
 
 [params]
-  copyright.authors = '<author-name> | [Artur Rios Attribution License](https://github.com/<owner>/<repo>/blob/main/LICENSE)'
+  copyright.authors = '<author-name> | [<license-name>](https://github.com/<owner>/<repo>/blob/<default-branch>/LICENSE)'
   privacy_policy = ''
   # github_repo and github_branch also tell the repo-file shortcode where to point relative links
   github_repo = 'https://github.com/<owner>/<repo>'
-  github_branch = 'main'
+  github_branch = '<default-branch>'
   # points "Edit this page" at the right folder, since the site lives in docs/
   github_subdir = 'docs'
   offlineSearch = true
@@ -239,14 +261,14 @@ locale = 'en-us'
   pre = '<i class="fab fa-github"></i>'
 ```
 
-Adapt the license in `copyright.authors` to the chosen one (e.g. `[MIT License](…)`). Hugo skips a mount whose source
+Without a license, drop the ` | [<license-name>](…)` part of `copyright.authors`. Hugo skips a mount whose source
 does not exist, so a missing `docs/static/`, `docs/assets/` or `docs/coverage-report/` does not fail the build — but git
 does not keep empty directories, so put a `.gitkeep` in `docs/static/` and `docs/assets/` if the project's own files are
 meant to go there.
 
 ### 4. Archetype (`docs/archetypes/default.md`)
 
-```
+```text
 +++
 date = '{{ .Date }}'
 draft = true
@@ -260,7 +282,7 @@ Docsy expects a landing page plus a docs section:
 
 - `content/en/_index.md` — the site landing page (project pitch, links to the docs and GitHub):
 
-```
+```text
 ---
 title: <Project Title>
 linkTitle: Home
@@ -287,7 +309,7 @@ linkTitle: Home
   next". For an application, whose overview has its own page: one paragraph and a "where to next" list linking the
   pages below — no second overview.
 
-```
+```text
 ---
 title: Documentation
 linkTitle: Documentation
@@ -300,7 +322,7 @@ description: >-
 - One page per package/major component (library) or per topic (application, §Application pages) under
   `content/en/docs/` (e.g. `content/en/docs/architecture.md`), each:
 
-```
+```text
 ---
 title: <Page Name>
 weight: 20
@@ -338,7 +360,7 @@ instead of describing endpoints by hand — mount the document into the site, li
 
 `content/en/docs/api.md`:
 
-```
+```text
 ---
 title: API reference
 weight: 50
@@ -346,12 +368,14 @@ type: swagger
 description: Every endpoint, generated from the OpenAPI document.
 ---
 
-{{< swaggerui src="/<repo>/openapi/<name>.json" >}}
+{{< swaggerui src="openapi/<name>.json" >}}
 ```
 
-`type: swagger` selects the Docsy layout the shortcode needs. The shortcode passes `src` to Swagger UI as is, so it
-carries the repository path — the site is served from `https://<owner>.github.io/<repo>/` — and the build check in
-step 8 opens `docs/public/docs/api/index.html` to confirm the URL. Swagger UI loads from unpkg, so the page needs
+`type: swagger` selects the Docsy layout the shortcode needs. The shortcode passes `src` through Hugo's `relURL`, which
+puts the site's base path in front of a path with **no leading slash** — `/<repo>/openapi/<name>.json` on
+`<owner>.github.io/<repo>/`, `/openapi/<name>.json` for an `<owner>.github.io` repository or a custom domain — and
+leaves a path that starts with `/` as it is, so never write the leading slash or the repository name. The build check
+in step 8 opens `docs/public/docs/api/index.html` to confirm the URL. Swagger UI loads from unpkg, so the page needs
 network access in the browser. Add the document's path to the workflow's `paths` so the page rebuilds when it
 changes. Without a committed document, the page lists the endpoints from the controllers / routes — method, path,
 what it does, the role it needs — and says where the running service serves its interactive docs (`/swagger`,
@@ -364,7 +388,7 @@ management endpoints go on the operations page.
 
 `content/en/docs/changelog/_index.md`:
 
-```
+```text
 ---
 title: Changelog
 weight: 900
@@ -376,7 +400,7 @@ description: Notable changes in each release.
 
 `content/en/docs/contributing/_index.md`:
 
-```
+```text
 ---
 title: Contributing
 weight: 1000
@@ -413,7 +437,8 @@ point nowhere.
 ### 6. Commit the lockfile, ignore the rest
 
 `docs/package.json` and `docs/package-lock.json` are committed; `docs/node_modules/`, `docs/public/` and
-`docs/resources/_gen/` are ignored (step 2). No submodule, so a clone needs only `npm ci --prefix docs`.
+`docs/resources/_gen/` are ignored (step 2). No submodule and no system-wide Sass, so a clone needs only
+`npm ci --prefix docs`.
 
 ### 7. GitHub Pages workflow
 
@@ -422,8 +447,19 @@ into the site, `.github/workflows/build-docs.yml` when it is not. Keep it in ste
 ("Build Docs & Coverage Report" / "Build Docs").
 
 It deploys through the GitHub Pages deployment API (`upload-pages-artifact` / `deploy-pages`), so the Pages source
-setting is **GitHub Actions** — no `gh-pages` branch. `paths` lists `CHANGELOG.md` and `CONTRIBUTING.md` because the
-site renders them. Use the `actions/*` major versions the repository's other workflows already use.
+setting is **GitHub Actions** — no `gh-pages` branch. It runs on pushes to the default branch (`SKILL.md` step 1),
+the only branch the `github-pages` environment lets deploy by default. `paths` lists `CHANGELOG.md` and `CONTRIBUTING.md` because the
+site renders them. `actions/configure-pages` reports the site's real base URL — `https://<owner>.github.io/<repo>`,
+the bare `https://<owner>.github.io` for an `<owner>.github.io` repository, or a custom domain — and the build passes
+it to Hugo. The build runs through `docs/package.json`'s `build` script, so the pinned Dart Sass is on the `PATH`.
+Use the `actions/*` major versions the repository's other workflows already use.
+
+**A Pages workflow already exists** when any file in `.github/workflows/` uses `actions/deploy-pages`, whatever its
+name. Then it is the Pages workflow: check that its `paths` cover what the site renders (`docs/**`, `CHANGELOG.md`,
+`CONTRIBUTING.md`, the OpenAPI document) and fix what is missing, but keep its name, triggers and structure — do not
+write a second one beside it. **scaffold-project**'s `build-docs.yml`, which takes the coverage report from the Tests
+run through `workflow_run`, is correct as it is: never rename it to `build-docs-and-coverage-report.yml` or duplicate
+it.
 
 ```yaml
 name: Build Docs & Coverage Report
@@ -431,7 +467,7 @@ name: Build Docs & Coverage Report
 on:
   push:
     branches:
-      - main
+      - <default-branch>
     paths:
       - 'docs/**'
       - 'CHANGELOG.md'
@@ -491,20 +527,17 @@ jobs:
             "-targetdir:docs/coverage-report" \
             "-reporttypes:Html"
       # For another stack, e.g. Python:
-      #   - uses: astral-sh/setup-uv@v7
+      #   - uses: astral-sh/setup-uv@v10
       #   - run: uv run pytest --cov=<package> --cov-report=html:docs/coverage-report
       # Whatever the stack, the report's index.html must end up in docs/coverage-report/.
       # --- end of coverage report ---
 
+      # The newest Hugo the installed Docsy release is tested with (its release notes); 0.166.0 for Docsy 0.18.
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: 'latest'
+          hugo-version: '0.166.0'
           extended: true
-
-      # Docsy 0.17+ compiles its SCSS with Dart Sass; Hugo finds it on the PATH.
-      - name: Setup Dart Sass
-        run: sudo snap install dart-sass
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -513,12 +546,19 @@ jobs:
           cache: 'npm'
           cache-dependency-path: docs/package-lock.json
 
-      - name: Install docs dependencies (Docsy theme + PostCSS)
+      # Installs the Docsy theme and the pinned Dart Sass (sass-embedded).
+      - name: Install docs dependencies
         run: npm ci
         working-directory: docs
 
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      # Through the npm script, so the sass from sass-embedded is on the PATH.
       - name: Build Hugo site
-        run: hugo -s docs --environment production --minify --cleanDestinationDir --gc --baseURL "https://<owner>.github.io/<repo>/"
+        run: npm run build -- --environment production --baseURL "${{ steps.pages.outputs.base_url }}/"
+        working-directory: docs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
@@ -549,11 +589,19 @@ folders otherwise), plus the build manifests (`*.sln`/`*.csproj`, `package.json`
 
 ### 8. Verify locally
 
+Build once through the npm script (so the pinned Dart Sass is on the `PATH`):
+
 ```bash
-npm ci --prefix docs
-hugo -s docs server
+(cd docs && npm ci && npm run build)
 ```
 
-Build once with `hugo -s docs` and check the output has zero `ERROR` lines and that the Changelog and Contributing
-pages contain the root files' text. Then remind the user: set GitHub Pages to deploy from **GitHub Actions**
+```powershell
+Push-Location docs; npm ci; npm run build; Pop-Location
+```
+
+Check the output has zero `ERROR` lines and that the Changelog and Contributing pages contain the root files' text.
+With an API page, open `docs/public/docs/api/index.html` and confirm the `url:` given to Swagger UI resolves under the
+site's base path — the `baseURL`'s path followed by `openapi/<name>.json` (`/<repo>/openapi/<name>.json` for a
+project site) — and not at the host root. `npm run serve` in
+`docs/` previews the site. Then remind the user: set GitHub Pages to deploy from **GitHub Actions**
 (Settings → Pages → Source) if this is the repo's first docs deploy.

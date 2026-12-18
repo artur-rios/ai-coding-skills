@@ -13,9 +13,12 @@ Rules:
   - Name no versions — link to the Technology Stack Document.
   - Platform requirements get their own ID space, IR-xx, so they never collide
     with the domain's FR-<AREA>-xx.
-  - If the project defines an operational use case (a health endpoint, a
-    maintenance job), specify it here in full use case form and continue the UC
-    numbering from the Use Case Specification Document rather than restarting.
+  - An operational use case (a health endpoint, a maintenance job) is NOT
+    specified here. It is a UC-xx in the Use Case Specification Document,
+    after the domain use cases and continuing their numbering, citing the IR-xx
+    requirements it delivers — so it gets its issue like every other use case
+    and the implement-use-case skills find it. This document lists it in §5.3
+    and links to it.
 -->
 
 # Operations & Infrastructure Document — {{Project Name}}
@@ -119,10 +122,14 @@ graph TD
 }
 ```
 
-### 5.3 Use Case — {{UC-nn}}: {{Name}}
+### 5.3 Use Cases
 
-<!-- Use the same use case field table as the Use Case Specification Document.
-     Continue that document's UC numbering; do not restart at 01. -->
+The operational use cases are specified, with their flows, in the
+[Use Case Specification Document](Use%20Case%20Specification%20Document.md):
+
+| Use case | Delivers |
+| --- | --- |
+| {{UC-nn}}: {{Name}} | {{IR-xx it delivers}} |
 
 ---
 

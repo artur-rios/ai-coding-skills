@@ -38,6 +38,7 @@ the docs site renders the latter two rather than repeating them.
 - A project whose README, CHANGELOG or CONTRIBUTING is missing, or whose docs site repeats them.
 
 Skip / adapt if:
+
 - The user wants requirements and design documents from notes — **generate-specs-from-brainstorm**.
 - The user wants the NuGet publish workflow, not docs — **create-nuget-publish-workflow** (this skill only
   writes documentation, and points at it in the report when a .NET library has no publish workflow).
@@ -66,7 +67,8 @@ A repository with both (a library plus a demo app) is a library; the app is a sa
 - "The folder is `src/Acme.Http`, so the package is `Acme.Http`" → NO. Read the id from the manifest
   (`<PackageId>`, `name`, `[project] name`, `[package] name`). A wrong install line is a broken install.
 - "It has a `package.json` / `pyproject.toml`, so it is a package" → NO. Apply the rule in
-  `references/stacks.md`; a private or unpublished project is an application, and when it is unclear, ask.
+  `references/stacks.md`: a private project, or one the user says will not be published, is an application — one
+  meant for a registry but not released yet is still a package — and when it is unclear, ask.
 - "I'll list the environment variables it probably needs" → NO. Read them from the config files and the code that
   reads them. A documented variable the app ignores, or a missing required one, costs a deployment.
 - "There's a README already, I'll rewrite it properly" → NO. Diff it mentally and preserve what was hand-written;
@@ -78,7 +80,7 @@ A repository with both (a library plus a demo app) is a library; the app is a sa
 - "The docs site should have its own Testing / Versioning / Release notes page" → NO. The Changelog and Contributing
   pages render the root files; a copy drifts.
 - "`./CHANGELOG.md` is fine in a library's README" → NO. The README ships inside the package, where a relative link
-  resolves to nothing. Use the absolute GitHub URL on `main`.
+  resolves to nothing. Use the absolute GitHub URL on the default branch (step 1), not an assumed `main`.
 - "The coverage command is standard, I don't need to check the tool is there" → Check. A coverage step that needs
   `pytest-cov` or `cargo-llvm-cov` the project doesn't use fails the first docs deploy.
 
@@ -101,7 +103,9 @@ Gather these facts before asking anything:
 
 | Fact | How to detect |
 |---|---|
-| Repo name and owner | `git remote get-url origin` → owner and last path segment without `.git`. Used in the Pages URL and GitHub links. If there is no remote, ask for the intended `owner/repo`. |
+| Code to document | At least one manifest from `references/stacks.md` (*Identify the stack*), or source files. If there is none, stop and point the user at **scaffold-project**. |
+| Repo name and owner | `git remote get-url origin` → owner and last path segment without `.git`. Used in the Pages URL and GitHub links. If `origin` is not on github.com (a mirror's primary host), use the github.com remote `git remote -v` lists; if there is none, or no remote at all, ask for the intended GitHub `owner/repo`. |
+| Default branch | `git symbolic-ref --short refs/remotes/origin/HEAD` without its `origin/` prefix (with the GitHub remote's name in place of `origin` when it differs); else the `HEAD branch:` line of `git remote show origin`; else ask. It is `<default-branch>` in the absolute README links, `github_branch` and the workflow's `on.push.branches` — never assume `main`. |
 | Components and their stacks | The manifests (`references/stacks.md`, *Identify the stack*), from the repository root. |
 | Kind | Package or application per component (`references/stacks.md`); library if any package. |
 | Package ids (library) | From each package's manifest. Used for badges and install commands. |
@@ -112,8 +116,8 @@ Gather these facts before asking anything:
 | Existing README? | `README.md` at root (you will replace or extend it — confirm before overwriting substantial content). |
 | Existing CHANGELOG / CONTRIBUTING? | `CHANGELOG.md` / `CONTRIBUTING.md` at root. Extend them; never replace. |
 | Released versions | `git tag --list`, and the version in each manifest — the CHANGELOG entries and compare links are built from them. |
-| Branching and CI as they are | `git branch -r` (is there a `develop`?), `.github/workflows/` (`branch-policy.yml`, test jobs and their filters, publish workflows). CONTRIBUTING describes what exists. |
-| Existing Hugo docs? | `docs/hugo.toml` (or `config.toml`) present, and its theme. |
+| Branching and CI as they are | `git branch -r` (is there a `develop`?), `.github/workflows/` (`branch-policy.yml`, test jobs and their filters, publish workflows, and any workflow using `actions/deploy-pages` — the Pages workflow, step 7). CONTRIBUTING describes what exists. |
+| Existing Hugo docs? | `docs/hugo.{toml,yaml,yml,json}`, `docs/config.{toml,yaml,yml,json}` or `docs/config/_default/` present; its theme, and its configuration format — the TOML snippets in `references/hugo-setup.md` are translated into it. |
 | Public API / usage (library) | Read the main entry points of each package to write real usage examples — never invent an API. |
 
 ### 2. Ask the user (batch into one question round)
@@ -121,9 +125,9 @@ Gather these facts before asking anything:
 Ask ONLY these, and only when the analysis leaves them open:
 
 - **Kind** — only when `references/stacks.md` can't decide whether a component is published.
-- **License** — only if no LICENSE was found: "Add a license?" If yes, "Which one?" (offer the Artur Rios
-  Attribution License as the default, then MIT, Apache-2.0, GPL-3.0, BSD-3-Clause, or Other). See
-  `references/licenses.md`.
+- **License** — only if no LICENSE was found: "Add a license?" If yes, "Which one?" — offer MIT (the default), Apache-2.0,
+  GPL-3.0, BSD-3-Clause, or Other; only when the author `references/identity.md` resolves is Artur Rios, put the Artur
+  Rios Attribution License first, as the default (its copyright line names him). See `references/licenses.md`.
 - **Coverage report** — only when the project has tests and no report is published yet: "Publish a test coverage
   report on the docs site?" (default yes when the stack's coverage tool is already configured). A project with no
   tests gets no report and no question — say in the report that one can be added once tests exist.
@@ -183,11 +187,13 @@ year). Then the Legal section becomes applicable.
 
 ### 6. Create or verify the Hugo docs site
 
-If `docs/hugo.toml` already exists, update the content pages to match step 3, remove contributor and release
+If a Hugo site already exists (step 1), update the content pages to match step 3, remove contributor and release
 material the site repeats, and add the Changelog / Contributing pages, the `repo-file` shortcode and the two mounts
 if they are missing (`references/hugo-setup.md` §If a site already exists). Otherwise create it from scratch — follow
-`references/hugo-setup.md` exactly (init site, `docs/package.json` with `@docsy/theme` and `npm install`, `hugo.toml`
-with the mounts, archetype, content pages under `content/en/`, the shortcode).
+`references/hugo-setup.md` exactly (init site, `docs/package.json` with `@docsy/theme` and the pinned `sass-embedded`
+and `npm install`, `hugo.toml` with the mounts, archetype, content pages under `content/en/`, the shortcode). The
+site is always built through `docs/package.json`'s scripts, which put that Dart Sass on the `PATH` — no system-wide
+Sass.
 
 If `docs/` already holds something that is not a Hugo site (plain Markdown notes, a `docs/requirements/` set from
 generate-specs-from-brainstorm), keep it: say so, and put the site's sources where they don't collide — move the
@@ -198,29 +204,36 @@ content directories and rewrites the config.
 
 ### 7. Create the GitHub Actions workflow (always)
 
-Write the Pages workflow from `references/hugo-setup.md` step 7: on push to `main` touching `docs/**`,
-`CHANGELOG.md` or `CONTRIBUTING.md` (and `workflow_dispatch`), it builds the coverage report when one is published
-(the stack's setup and coverage steps from `references/stacks.md`), runs `npm ci` in `docs/`, sets up Hugo Extended,
-builds `docs/`, and deploys `docs/public` through the GitHub Pages deployment API.
+Write the Pages workflow from `references/hugo-setup.md` step 7: on push to the default branch (step 1) touching
+`docs/**`, `CHANGELOG.md` or `CONTRIBUTING.md` (and `workflow_dispatch`), it builds the coverage report when one is
+published (the stack's setup and coverage steps from `references/stacks.md`), sets up Hugo Extended at the version
+Docsy is tested with, runs `npm ci` in `docs/`, takes the base URL from `actions/configure-pages`, builds with
+`npm run build` in `docs/`, and deploys `docs/public` through the GitHub Pages deployment API.
 
 Name the file for what it does: `build-docs-and-coverage-report.yml` when the site publishes a coverage report,
 `build-docs.yml` when it does not. The file name and the workflow's `name:` must agree.
 
 **Ensure this file exists even when the docs site already existed** — a repo can have a Hugo site but no
-CI. If the file is already present and correct, leave it; if it's missing or stale, create/fix it.
+CI. Any workflow already using `actions/deploy-pages` is the Pages workflow, whatever its name: check its `paths`,
+fix what is stale, and keep its name and structure — never add a second one. **scaffold-project**'s `build-docs.yml`
+(its coverage report comes from the Tests run through `workflow_run`) is correct as it is: never rename or duplicate
+it. If no Pages workflow exists, create it.
 
 ### 8. Verify and report
 
-Build the site once (`npm ci --prefix docs && hugo -s docs`) and confirm zero `ERROR` lines and that the Changelog
-and Contributing pages contain the root files' text. When a coverage report is published, run the coverage
-command locally once and confirm `docs/coverage-report/index.html` exists — then delete the generated report, which
-is git-ignored.
+Build the site once through its npm script — `(cd docs && npm ci && npm run build)`, in PowerShell
+`Push-Location docs; npm ci; npm run build; Pop-Location` — and confirm zero `ERROR` lines and that the Changelog
+and Contributing pages contain the root files' text. With an API page, open `docs/public/docs/api/index.html` and
+confirm the Swagger UI `url:` resolves under the site's base path (`references/hugo-setup.md` step 8). When a coverage
+report is published, run the coverage command locally once (`references/stacks.md` gives the PowerShell form of the
+ones that copy the report) and confirm `docs/coverage-report/index.html` exists — then delete the generated report,
+which is git-ignored.
 
 Summarize: the kind and stacks detected, files created/changed (including the workflow), which conditional sections
 were included and why, what moved out of the README or the site into `CONTRIBUTING.md` / `CHANGELOG.md`, anything
 CONTRIBUTING could not describe because the repository lacks it (no `develop` branch or branch policy, no publish
 workflow — for a .NET library point at `create-nuget-publish-workflow`), packages documented as unpublished, and the
-command to preview (`npm ci --prefix docs && hugo -s docs server`). Remind the user to set GitHub Pages to deploy from
+command to preview (`npm run serve` in `docs/`, after `npm ci` there). Remind the user to set GitHub Pages to deploy from
 **GitHub Actions** (Settings → Pages → Source) if this is the repo's first docs deploy.
 
 ## Quick Reference
@@ -232,7 +245,11 @@ command to preview (`npm ci --prefix docs && hugo -s docs server`). Remind the u
 | What is never asked? | The overview content, the page split, the versioning scheme (SemVer). |
 | Where does build/test/branching/release go? | `CONTRIBUTING.md`. The README links it; the site renders it. |
 | Where do release notes and upgrade guides go? | `CHANGELOG.md`, `### Upgrading from <X>.x to <Y>.0` in the version's entry. |
-| README links to CHANGELOG / CONTRIBUTING? | Library: absolute GitHub URLs on `main` (the README ships in the package). Application: relative. |
+| README links to CHANGELOG / CONTRIBUTING? | Library: absolute GitHub URLs on the default branch (the README ships in the package). Application: relative. |
+| Which branch? | The default branch, detected in step 1 — README links, `github_branch`, the workflow's trigger. |
+| Which license by default? | The Artur Rios Attribution License when the resolved author is Artur Rios; MIT otherwise. |
+| How is the site built? | Through `docs/package.json`'s scripts (`npm run build` / `serve` in `docs/`), which put the pinned `sass-embedded` on the `PATH`; Hugo Extended at the version Docsy is tested with. |
+| A Pages workflow exists? | Any workflow using `actions/deploy-pages` is it: fix its `paths`, keep its name and structure. |
 | One page or many? | Library: one per package for a family, one total for a single package. Application: one per topic that has content. |
 | Where do versions live? | The manifest. A library's README shows them through registry badges; `CHANGELOG.md` lists every release. No version number typed into the README. |
 | Which commands? | `references/stacks.md`, checked against the repository. |
@@ -251,7 +268,7 @@ command to preview (`npm ci --prefix docs && hugo -s docs server`). Remind the u
 
 - `references/stacks.md` — stack detection, package-or-application rule, install / badge / build / test / coverage
   commands, CI setup steps, application facts to read.
-- `references/identity.md` — how author/links/URLs are resolved from git. Use verbatim.
+- `references/identity.md` — how author/links/URLs are resolved from git and the project. Use verbatim.
 - `references/readme-template.md` — library and application README skeletons and tone.
 - `references/fixed-sections.md` — verbatim Upgrading / Changelog / Contributing / Legal blocks.
 - `references/repo-files.md` — CHANGELOG.md and CONTRIBUTING.md templates, and what moves into them.
@@ -264,11 +281,20 @@ command to preview (`npm ci --prefix docs && hugo -s docs server`). Remind the u
 - **Inventing usage examples, environment variables or endpoints.** Read the real code and config first; a wrong
   example is worse than none.
 - **Guessing package ids from folder names.** Read the id from the manifest.
-- **Calling an unpublished project a package.** Apply the rule in `references/stacks.md` — and ask when unclear —
-  before adding an install line or a badge.
+- **Calling a private project a package.** A private project, or one the user says will not be published, is an
+  application; one meant for a registry but not released yet keeps its install line and badge. Apply the rule in
+  `references/stacks.md` — and ask when unclear — before adding an install line or a badge.
 - **Keeping build, test, branching or release instructions in the README.** They belong in `CONTRIBUTING.md`; the
   README ends with short Changelog and Contributing sections that link the files.
 - **Relative links in a library's README.** The README is packed into the package; use the absolute GitHub URL.
+- **Assuming the default branch is `main`.** A link to a branch that doesn't exist is a 404, and a workflow triggered
+  on it never runs; detect the branch in step 1.
+- **Building with a bare `hugo`, or installing Sass system-wide.** Docsy's SCSS needs the Dart Sass `docs/package.json`
+  pins; only its npm scripts put it on the `PATH`.
+- **A leading slash or the repository name in the Swagger `src`.** `relURL` leaves `/…` at the host root; write
+  `openapi/<name>.json` so it follows the site's base path.
+- **A second Pages workflow beside an existing one.** Two deploys race for the same site; fix the one that uses
+  `actions/deploy-pages`.
 - **Copying CHANGELOG or CONTRIBUTING content into the docs site.** Render the files with the `repo-file`
   shortcode; delete the site's Testing / Versioning / release-history / migration pages once their content has a home.
 - **Documenting a branching model the repository does not enforce.** Describe what exists; recommend the rest in the

@@ -15,7 +15,7 @@ goes through.
 | "UC-03 through UC-07" | `UC-03` … `UC-07`, inclusive |
 | "UC-02, UC-05 and UC-09" | Exactly those three, in that order |
 | "everything in milestone 2" | Every use case the milestone's issues reference |
-| "the rest of the backlog" | Every use case whose issue is still open |
+| "the rest of the backlog" | Every use case whose issue is still open — and any open issue that is not a use case (the foundation issue) is reported, not implemented |
 | "all the use cases" | Every `UC-xx` in the specification |
 
 Zero-padding follows the specification's own convention. "1 to 11" and "01 to 11"
@@ -33,6 +33,13 @@ authorization:
 - **No issue in the tracker** → report it. Ask whether to create the issue or
   exclude the use case; this is part of the authorization request, not a mid-batch
   interruption.
+- **Waits on unfinished work** — the foundation issue (the project scaffold, `M-01`
+  in the layout `generate-specs-from-brainstorm` writes) or an issue of an earlier
+  milestone is still open → raise it in the authorization request. The foundation
+  issue is `scaffold-project`'s; the batch does not implement it, and goes ahead
+  without it only on the user's word.
+- **No README backlog row** while the README tracks issues → raise it in the
+  authorization request (`readme-tracking.md` §4).
 
 ### Ordering
 
@@ -64,14 +71,22 @@ if any of it fails:
 - [ ] Every `AF-xx` in the specification maps to a concrete failure path.
 - [ ] Every cited `FR-<AREA>-xx` exists in the System Requirements Document.
 - [ ] The plan sequences tests before implementation, per the Testing Specification.
-- [ ] No flow admits more than one reasonable implementation.
+- [ ] No flow leaves its observable outcome (result, error, status code, state
+      change) open to more than one reading.
 
 ### c. Branch and mark started
 
 Create the branch from an **up-to-date** base branch, using the project's pattern —
-on the `develop` flow, `git switch develop && git pull`, then
-`git switch -c feature/uc-##-use-case-name`. Move the issue to the project's "work
-started" status.
+on the `develop` flow:
+
+```bash
+git switch develop
+git pull
+git switch -c feature/uc-##-use-case-name
+```
+
+Move the issue to the project's "work started" status, with the status mechanism
+(`doc-discovery.md` §4) — nothing to record when it is *none*.
 
 ### d. Implement
 
@@ -83,6 +98,8 @@ patterns. Commit as you go.
 - [ ] The main flow is implemented.
 - [ ] Every `AF-xx` is implemented — not stubbed, not deferred.
 - [ ] Any deviation from the plan is noted for the report.
+
+Then move the issue to the project's testing status, with the status mechanism.
 
 ### f. Test until green
 
@@ -106,18 +123,46 @@ On **this branch**, so both changes merge with the implementation:
   one — the batch report says so.
 
 Then push and open the pull request into the base branch — `develop` on the
-`develop` flow, never `main` — referencing the issue so the merge closes it.
+`develop` flow, never a `main` that takes only release pull requests — referencing
+the issue. Do not count on a closing keyword: GitHub honours it only for pull
+requests into the default branch, so §2i closes the issue.
 
 ### i. Merge
 
-1. Wait for CI. Poll until the required checks conclude — the tests and the Branch
-   Policy check — and do not merge on pending.
-2. **Green** → merge with a method the base branch's ruleset allows (`merge` or
-   `squash` on `develop`), then delete the branch.
-3. **Red, or the merge conflicts** → stop the batch.
+First, **if the base moved** since the branch was cut — after `git fetch origin`,
+`git merge-base --is-ancestor origin/<base> HEAD` fails — merge it in:
+`git merge origin/<base>`, never a rebase of the pushed branch. Re-run the full
+suite (§2f, §2g) and push. A conflict stops the batch; it is never resolved
+unattended.
+
+Then, with `<n>` the pull request's number:
+
+1. **Wait for every check.** `gh pr checks <n> --watch --fail-fast`. Every check
+   must conclude green — required or not, the tests and the Branch Policy check
+   included. Red or cancelled stops the batch; do not merge on pending.
+2. **"No checks reported" is not "no CI".** If the repository has CI — workflow
+   files, required checks in the ruleset, checks on earlier pull requests — the
+   checks have not registered yet: wait, and poll again. Only a repository step 2
+   found without CI merges on the local suite alone.
+3. **Read the merge state.**
+   `gh pr view <n> --json reviewDecision,mergeStateStatus,mergeable,headRefOid`.
+   Stop on `reviewDecision` `REVIEW_REQUIRED`, `mergeStateStatus` `BLOCKED` or
+   `DIRTY`, or `mergeable` `CONFLICTING`. `BEHIND` means the base moved: merge it
+   in as above and start again at 1. `UNKNOWN` means GitHub is still computing it:
+   poll again.
+4. **Merge, pinned to the checked commit.**
+   `gh pr merge <n> --merge --delete-branch --match-head-commit <headRefOid>` — or
+   `--squash`, whichever method the base branch's ruleset allows. The pin refuses
+   the merge if anything was pushed after the checks ran.
+5. **Confirm it merged.** `gh pr view <n> --json state` must be `MERGED`. If a merge
+   queue only enqueued it, wait for `MERGED` before continuing; a queue that ejects
+   it stops the batch.
+6. **Close the issue.** Move it to the done status with the status mechanism, then
+   `gh issue close <issue>`.
 
 Never `--admin`, never force, never self-approve. Never open or merge a pull request
-into `main`: releasing is the repository owner's step, per `CONTRIBUTING.md`.
+into a `main` that takes only release pull requests: releasing is the repository
+owner's step, per `CONTRIBUTING.md`.
 
 ### j. Definition of Done
 
@@ -128,20 +173,27 @@ the next one would build on it.
 The items that name the human's review and merge — "reviewed by a human and
 merged", "a human merged the pull request" — are the ones the batch authorization
 replaced. They hold when the pull request merged into the base branch with every
-required check green, and the report lists them as *merged under the batch
+check green, and the report lists them as *merged under the batch
 authorization*, never as a review that happened. Every other item must hold as
 written.
 
 ### k. Sync and continue
 
-Return to the base branch (`develop` on the `develop` flow), pull, and confirm the
-working tree is clean. Then start the next use case.
+Return to the base branch and pull — on the `develop` flow:
+
+```bash
+git switch develop
+git pull
+```
+
+Confirm the working tree is clean (`git status --porcelain` prints nothing). Then
+start the next use case.
 
 ## 3. Progress reporting
 
 One line per completed use case, as it completes:
 
-```
+```text
 UC-03 — Create order · PR #14 merged · issue #7 closed · 42 tests passed
 ```
 

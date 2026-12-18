@@ -2,10 +2,14 @@ name: Publish Package
 
 # Publishes the single NuGet package in this repository.
 #
-# Trigger: push a version tag on main. Tags are the bare version, e.g. 1.2.3
-# (a leading 'v', used by older releases, is still accepted). The tag version
-# must match the project's <Version>, and the tagged commit must be on main:
-# tag the merge commit of the release/* pull request.
+# Trigger: push a version tag on main. A tag is the version, bare (1.2.3) or
+# with a leading 'v' (v1.2.3). The tag version must match the project's
+# Version, and the tagged commit must be on main: tag the merge commit of the
+# release/* pull request.
+#
+# nuget.org: Trusted Publishing. A policy on nuget.org trusts this repository
+# and this workflow file, and the NUGET_USER secret holds the nuget.org profile
+# name (not the email); no long-lived API key is stored.
 #
 # Manual runs: use "Run workflow" and pick the version tag under
 # "Use workflow from" - a run from a branch has no version to publish.
@@ -13,6 +17,7 @@ name: Publish Package
 permissions:
   contents: read
   packages: write
+  id-token: write # Trusted Publishing on nuget.org
 
 on:
   push:
@@ -53,8 +58,11 @@ jobs:
         with:
           dotnet-version: '__DOTNET_VERSION__'
 
-      - name: Validate tag matches csproj version
+      - name: Validate tag matches project version
+        env:
+          DOTNET_NOLOGO: 'true'
         run: |
+          set -euo pipefail
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then
             echo "::error::Publishing runs from a version tag; this run is on the $GITHUB_REF_TYPE '$GITHUB_REF_NAME'. Pick the tag under \"Use workflow from\"."
             exit 1
@@ -62,11 +70,17 @@ jobs:
           TAG_NAME="$GITHUB_REF_NAME"
           # Strip optional leading 'v' from tag, e.g., v1.2.3 -> 1.2.3
           TAG_VERSION="${TAG_NAME#v}"
-          CS_PROJ_VERSION=$(grep -oP '<Version>\K[^<]+' __CSPROJ_PATH__)
+          # The evaluated Version, wherever it is set: the csproj,
+          # Directory.Build.props, or <VersionPrefix>.
+          CS_PROJ_VERSION=$(dotnet msbuild "__CSPROJ_PATH__" -getProperty:Version)
           echo "Tag version: $TAG_VERSION"
-          echo "csproj version: $CS_PROJ_VERSION"
+          echo "Project version: ${CS_PROJ_VERSION:-<none>}"
+          if [ -z "$CS_PROJ_VERSION" ]; then
+            echo "::error::__CSPROJ_PATH__ evaluates to no Version. Set <Version> in the project (or in Directory.Build.props)."
+            exit 1
+          fi
           if [ "$TAG_VERSION" != "$CS_PROJ_VERSION" ]; then
-            echo "Tag ($TAG_VERSION) does not match csproj Version ($CS_PROJ_VERSION)."
+            echo "::error::Tag ($TAG_VERSION) does not match the project Version ($CS_PROJ_VERSION)."
             exit 1
           fi
 
@@ -75,16 +89,27 @@ jobs:
           dotnet restore __CSPROJ_PATH__
 
       - name: Generate NuGet package
+        env:
+          # GitHub Packages links the package to the repository through this URL.
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
-          echo "Packing using csproj version"
+          echo "Packing using the project version"
           dotnet pack __CSPROJ_PATH__ \
             --configuration Release \
-            -p:RepositoryUrl=__REPOSITORY_URL__ \
+            -p:RepositoryUrl="$REPOSITORY_URL" \
             -o packages
+
+      # Trusted Publishing: exchanges the workflow's OIDC token for a
+      # short-lived nuget.org API key.
+      - name: Log in to nuget.org
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
 
       - name: Publish to nuget.org
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           dotnet nuget push packages/*.nupkg \
             --api-key "$NUGET_API_KEY" \

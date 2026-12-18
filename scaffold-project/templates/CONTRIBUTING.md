@@ -19,6 +19,10 @@ Substitutions — all from the stack reference's "CONTRIBUTING fill-ins":
                       command(s) that run them
   {{VersionFile}}     where the version lives, e.g. `version` in `pyproject.toml`
                       (LIBRARY only)
+
+The rulesets and the branch-policy workflow named below are GitHub's. On another
+host (Forgejo, Gitea, GitLab), say "branch protection" where the text names a
+ruleset, and drop the link to branch-policy.yml unless that forge's CI runs it.
 -->
 # Contributing
 

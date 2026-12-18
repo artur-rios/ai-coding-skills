@@ -1,13 +1,23 @@
 # LICENSE
 
-The default license is the **Artur Rios Attribution License**. Write the text below to `LICENSE` at the
-repository root, verbatim, with `<year>` set to the current year. The copyright holder and the
-attribution clause are fixed to Artur Rios — do not substitute another name.
+The default follows **the author** `SKILL.md` resolved in step 0 (`git config user.name`):
 
-For **MIT** or **AGPL**, write the standard text instead (never paraphrase a license); for **Custom
-Commercial**, write it from the answers to the follow-up questions.
+- **The author is Artur Rios** → the **Artur Rios Attribution License** below.
+- **Anyone else** → **MIT**, with the author as the copyright holder. Never default another
+  person's project to the Artur Rios Attribution License — it would make them credit someone else
+  for their own work.
 
-```
+Whatever the user picks overrides the default. For the **Artur Rios Attribution License**, write the
+text below to `LICENSE` at the repository root, verbatim, with `<year>` set to the current year. Its
+copyright holder and attribution clause are fixed to Artur Rios — do not substitute another name in
+it; a user who is not Artur Rios and wants their own name on the license wants MIT.
+
+For **MIT** or **AGPL**, write the standard text instead (never paraphrase a license), with
+`Copyright (c) <year> <holder>` — the holder is the author, or the copyright holder the user gave
+when `git config user.name` is unset. For **Custom Commercial**, write it from the answers to the
+follow-up questions.
+
+```text
 Artur Rios Attribution License
 
 Copyright (c) <year> Artur Rios (https://artur-rios.tech)
@@ -46,10 +56,14 @@ SOFTWARE.
 
 ## The README's license badge and section
 
-For the default license:
+The badge links to `LICENSE` on `main` through the forge's file-link base from `SKILL.md` step 3 —
+`<repo-url>/blob/main` on GitHub, `<repo-url>/src/branch/main` on Forgejo / Gitea,
+`<repo-url>/-/blob/main` on GitLab — written `<file-link base>` below.
+
+For the Artur Rios Attribution License:
 
 ```markdown
-[![License: Attribution](https://img.shields.io/badge/License-Attribution-blue.svg)](https://github.com/<owner>/<repo>/blob/main/LICENSE)
+[![License: Attribution](https://img.shields.io/badge/License-Attribution-blue.svg)](<file-link base>/LICENSE)
 ```
 
 ```markdown
@@ -58,6 +72,7 @@ For the default license:
 This project is licensed under the [Artur Rios Attribution License](./LICENSE). It is free and open source: you may view, use, fork, modify, and extend it, provided you credit the author, Artur Rios, with a link to [artur-rios.tech](https://artur-rios.tech) or [github.com/artur-rios](https://github.com/artur-rios).
 ```
 
-For any other license, swap the badge label and colour (e.g. `License-MIT-green`, `License-AGPL_v3-blue`)
-and write: `This project is licensed under the <license>. A copy of the license is available at
+For any other license — MIT, the default for everyone else, included — swap the badge label and
+colour (e.g. `License-MIT-green`, `License-AGPL_v3-blue`), keep the same link, and write:
+`This project is licensed under the <license>. A copy of the license is available at
 [LICENSE](./LICENSE) in the repository.`

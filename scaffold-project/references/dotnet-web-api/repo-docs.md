@@ -13,7 +13,7 @@ tree, no docs-site preview steps. The README ends with two short sections that p
 files. The docs site renders `CHANGELOG.md` and `CONTRIBUTING.md` (see `tooling.md`), so it does not
 repeat them either.
 
-Substitute `<Prefix>.<Name>`, `<NAME>`, `<name>`, `<owner>`/`<repo>` and the description throughout.
+Substitute `<Prefix>.<Name>`, `<NAME>`, `<name>`, `<owner>`/`<repo>`, `<repo-url>` and the description throughout.
 
 ## README.md
 
@@ -72,11 +72,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   PostgreSQL through EF Core, JWT role authorization, Serilog, health checks, Docker, the OpenAPI
   document, the documentation site and CI. No domain entities yet.
 
-[Unreleased]: https://github.com/<owner>/<repo>/commits/develop
+[Unreleased]: <develop history URL>
 ```
 
-The `[Unreleased]` link points at `develop` until the first release is tagged; from then on it is
-`https://github.com/<owner>/<repo>/compare/v<latest>...HEAD`, and each release gets its own
+`<develop history URL>` is the forge's `develop` history link from `SKILL.md` step 3 —
+`<repo-url>/commits/develop` on GitHub, `<repo-url>/commits/branch/develop` on Forgejo / Gitea,
+`<repo-url>/-/commits/develop` on GitLab. It points there until the first release is tagged;
+from then on it is the compare view, `<repo-url>/compare/v<latest>...HEAD` (GitLab:
+`<repo-url>/-/compare/v<latest>...HEAD`), and each release gets its own
 `[x.y.z]: …/compare/v<previous>...vx.y.z` line.
 
 ## CONTRIBUTING.md
@@ -91,7 +94,9 @@ Write it as below, then fill the bracketed parts from the scaffold you actually 
 - **.NET 10 SDK**
 - **PostgreSQL** (the API's database; the functional tests start their own via Testcontainers)
 - **Docker** (the functional tests start their PostgreSQL container through it)
-- **Python 3** (the migration menu, the OpenAPI generator and the other helpers under `scripts/`)
+- **Python 3** (the migration menu, the OpenAPI generator and the other helpers under `scripts/`) —
+  the commands below call it `python`; use `py` on Windows if `python` is not on the path, or
+  `python3` on a system that only installs that name
 - The pinned EF Core CLI tool — restore it once after cloning:
 
   ```bash
@@ -169,7 +174,11 @@ git submodule update --init --recursive
 ```
 
 ```bash
-npm install --prefix docs/themes/docsy
+(cd docs/themes/docsy && npm run install:theme-deps)
+```
+
+```powershell
+Push-Location docs/themes/docsy; npm run install:theme-deps; Pop-Location
 ```
 
 ```bash

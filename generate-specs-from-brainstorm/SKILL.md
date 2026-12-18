@@ -28,6 +28,9 @@ the user approves the plan.
 
 ## When to Use
 
+**Precondition:** a brainstorm or free-form notes for the project exist — checked in
+step 1.
+
 - The user points at a `Brainstorm.md` (or equivalent notes) and wants project
   documentation generated from it.
 - A greenfield project needs its vision, requirements, use cases, and process
@@ -38,13 +41,17 @@ the user approves the plan.
   and issues — and a README that tracks them.
 
 Skip / adapt if:
+
 - The user wants a README or a documentation site for **existing code** — that is
   `generate-project-docs`.
 - The user wants to implement something. Specs come first, but this skill stops
-  at documents and the backlog; it writes no code. Implementing one of the issues
-  it creates is `implement-use-case`.
+  at documents and the backlog; it writes no code. Implementing one of the
+  use-case issues it creates is `implement-use-case` (or `implement-use-cases-batch`
+  for several).
+- The user wants the **foundation issue** (`M-01`, the project scaffold) done —
+  that is `scaffold-project`, not the implement skills, which take use cases only.
 - There is no brainstorm and no notes — there is nothing to expand. Ask the user
-  to write the brainstorm first, or offer to interview them into one.
+  to write the brainstorm first, or offer to interview them into one (step 1).
 
 ## Red Flags — STOP and Re-read the Procedure
 
@@ -90,11 +97,16 @@ Create a todo per step.
 Find the brainstorm file the user means (usually `Brainstorm.md`). If several
 candidates exist, ask which one. Read it in full.
 
+**If there is no brainstorm and no notes, stop.** Say so, and offer either to wait
+while the user writes one or to interview them into a `Brainstorm.md` — their own
+words, asked topic by topic along the Phase 1 checklists — and then start this
+procedure on it.
+
 The **project root** is the folder the brainstorm was found in — unless it is
 already inside a folder named `initial/`, in which case the root is that folder's
 parent. Everything is written relative to that root:
 
-```
+```text
 <project-root>/
 ├── README.md          ← Phase 3
 ├── CHANGELOG.md       ← Phase 3
@@ -104,9 +116,16 @@ parent. Everything is written relative to that root:
 ```
 
 If either folder, or a root `README.md`, `CHANGELOG.md` or `CONTRIBUTING.md`,
-already exists with content, stop and ask
-whether to overwrite, merge, or write elsewhere. Do not silently overwrite prior
-work.
+already exists with content, check first whether this is an earlier run to resume:
+
+| Found | Offer |
+|---|---|
+| `initial/` holds the four documents and `Brainstorm.md`, and `requirements/` does not exist | Resume at step 7 — Phase 2 from the reviewed `initial/` documents |
+| `requirements/` holds the seven documents | Resume at step 11 — Phase 3 |
+
+Offer the resume and wait for the answer. Anything else — a partial set, files
+this skill did not write — stop and ask whether to overwrite, merge, or write
+elsewhere. Do not silently overwrite prior work.
 
 Read [references/doc-conventions.md](references/doc-conventions.md) now — the ID
 schemes, traceability rules, and link style apply to every document that follows.
@@ -137,7 +156,7 @@ what a person reads to understand the project in ten minutes.
 
 **`Project Overview.md`**
 
-```
+```text
 # Project Overview — <Project Name>
 
 ## What This Is          one paragraph
@@ -150,7 +169,7 @@ what a person reads to understand the project in ten minutes.
 
 **`Technology Stack.md`**
 
-```
+```text
 # Technology Stack — <Project Name>
 
 ## Platform & Language       with version if decided
@@ -169,11 +188,14 @@ formal Technology Stack Document, where versions get pinned.
 **`Workflow.md`** — fill [templates/Workflow.md](templates/Workflow.md). This is
 the agent-facing delivery flow: how one unit of work goes from backlog to a
 review-ready pull request, and where the implementer must stop and ask. Keep the
-pause gates unless the user explicitly said an agent may advance unattended.
+pause gates unless the user explicitly said an agent may advance unattended. Its
+`{{tracker}}` (host and repository URL) and `{{status mechanism}}` (a Projects
+board's Status field, existing labels, or none) come from the Phase 1 Workflow
+answers; every later step that depends on the host reads them back from there.
 
 **`Business Rules.md`**
 
-```
+```text
 # Business Rules — <Project Name>
 
 ## Domain Entities        what each represents
@@ -254,8 +276,15 @@ The Development Workflow Document is the **formalization** of the approved
 `initial/Workflow.md`, not a re-derivation. Where the two could differ, the
 approved `Workflow.md` wins.
 
-Delete every `<!-- GUIDANCE -->` block and replace every `{{token}}` as you fill
-each template. A template comment surviving into the output is a defect.
+Operational use cases — a health endpoint, a maintenance job — are specified in the
+Use Case Specification Document as `UC-xx`, after the domain use cases and
+continuing their numbering, citing the `IR-xx` they deliver. The Operations &
+Infrastructure Document links to them rather than specifying them, so each gets its
+issue like any other use case.
+
+Delete every HTML comment the template carries — the `GUIDANCE` block at the top
+and every inline `<!-- … -->` note — and replace every `{{token}}` as you fill each
+template. A template comment surviving into the output is a defect.
 
 ### 10. Phase 2 — verify the documents
 
@@ -265,20 +294,29 @@ Check, and fix what fails:
 - [ ] Every `FR-<AREA>-xx` in §3 is exercised by at least one use case.
 - [ ] Every `F-xx` from the Vision Document appears in the traceability table.
 - [ ] Every `BR-xx` from Business Rules is realized by at least one requirement.
-- [ ] No `TBD`, `TODO`, `{{token}}`, or `<!-- GUIDANCE -->` survives in any file.
+- [ ] No `TBD`, `TODO`, `{{token}}`, or HTML comment (`<!--`) survives in any file.
 - [ ] Every cross-document link resolves — file names match exactly, spaces are
       `%20`, `&` is `%26`.
 - [ ] No version number appears outside the Technology Stack Document.
 - [ ] `Development Workflow Document.md` and `initial/Workflow.md` agree on
-      stages, branch pattern, gates, and Definition of Done.
+      stages, branch pattern, approval gates, when tests are written, tracker,
+      status mechanism, and Definition of Done.
 - [ ] Every mermaid block parses — balanced fences, valid diagram type, no empty
       diagram.
 
-Grep is enough for most of these:
+A text search is enough for most of these:
 
 ```bash
-grep -rn "TBD\|TODO\|{{\|GUIDANCE" initial requirements
+grep -rnE "TBD|TODO|\{\{|GUIDANCE|<!--" initial requirements README.md CHANGELOG.md CONTRIBUTING.md
 ```
+
+```powershell
+Get-ChildItem initial,requirements,README.md,CHANGELOG.md,CONTRIBUTING.md -Recurse -File | Select-String -Pattern 'TBD|TODO|\{\{|<!--'
+```
+
+No output means clean. The three root files are written in Phase 3, so here both
+commands report them missing — expected; step 15 runs the same search again once
+they exist.
 
 ### 11. Phase 3 — derive the milestones and issues
 
@@ -289,11 +327,12 @@ open in one batch.
 
 Derive, in this order:
 
-1. **Issues** — exactly **one per `UC-xx`** from the Use Case Specification, plus
+1. **Issues** — exactly **one per `UC-xx`** from the Use Case Specification
+   (operational use cases included), plus
    **exactly one foundation issue** for the project scaffold and initial
    infrastructure that everything else is built on. That is the whole backlog:
 
-   ```
+   ```text
    issue count = number of use cases + 1
    ```
 
@@ -302,7 +341,8 @@ Derive, in this order:
    those the Operations & Infrastructure and Technology Stack documents specify.
    Its `IR-xx` requirements become its Definition of Done, **not** issues of their
    own. Everything in its scope must come from a document; ask rather than fill a
-   gap.
+   gap. It is implemented by `scaffold-project`; the use-case issues are what
+   `implement-use-case` and `implement-use-cases-batch` take.
 
 2. **Milestones** — `M-01 — Foundation` holds the foundation issue alone; every
    other milestone depends on it. Group the use-case issues into the remaining
@@ -320,7 +360,7 @@ Three files at the project root, each with its own audience:
 |---|---|---|
 | `README.md` | [templates/README.md](templates/README.md) | Consumer and operator content: overview and non-goals from `initial/Project Overview.md`, the specification index, installation (install, configure, run) from the Technology Stack and Operations & Infrastructure documents, the roadmap and backlog tables from step 11, and short **Changelog** and **Contributing** sections linking the other two files. |
 | `CHANGELOG.md` | [templates/CHANGELOG.md](templates/CHANGELOG.md) | Keep a Changelog 1.1.0 with the Semantic Versioning statement, and an empty `## [Unreleased]` — nothing has been released yet. |
-| `CONTRIBUTING.md` | [templates/CONTRIBUTING.md](templates/CONTRIBUTING.md) | Contributor content: prerequisites, build, tests (from the Testing Specification), the `develop` / `release/x.y.z` / `main` branching model, Conventional Commits and the changelog rule, versioning (SemVer and what major / minor / patch mean for this kind of project, and where the version lives), and releasing. |
+| `CONTRIBUTING.md` | [templates/CONTRIBUTING.md](templates/CONTRIBUTING.md) | Contributor content: prerequisites, build, tests (from the Testing Specification), the `develop` / `release/x.y.z` / `main` branching model and how it is enforced — a Branch Policy check and rulesets only if they already exist, otherwise the intended enforcement, a convention until then — Conventional Commits and the changelog rule, versioning (SemVer and what major / minor / patch mean for this kind of project, and where the version lives), and releasing. |
 
 Nothing contributor-facing goes in the README, and nothing in CONTRIBUTING repeats
 the Development Workflow Document — it links to it for the per-unit-of-work
@@ -331,7 +371,9 @@ The project has no code yet, so the installation, build and test commands are th
 documents do not determine them. Never write a command you cannot justify.
 
 Write the roadmap and backlog tables in their planned form — `—` in the **Issue**
-column, `planned` as the status. They become the plan the user reviews next.
+column, `planned` in every **Status** cell, and `0 / N` in each milestone's
+**Closed** column (`references/github-backlog.md` §4). They become the plan the user
+reviews next.
 
 ### 13. Gate — approve the backlog before creating anything
 
@@ -352,16 +394,23 @@ Only after approval, and following
 [references/github-backlog.md](references/github-backlog.md) §3:
 
 1. Preflight `gh auth status` and `gh repo view`. If `gh` is missing, not
-   authenticated, there is no GitHub remote, or Phase 1 recorded a non-GitHub
-   host, **stop and report it** — the README roadmap stands as the plan. Do not
-   improvise another tracker's API.
-2. List existing milestones and issues. Anything whose title already exists is
-   **skipped, not recreated** — re-running must not duplicate.
-3. Create the milestones in `M-xx` order, then the foundation issue, then the use
+   authenticated, there is no GitHub remote, or the `{{tracker}}` recorded in
+   `initial/Workflow.md` is not on GitHub, **stop and report it** — the README
+   roadmap stands as the plan. Do not improvise another tracker's API.
+2. Check that `initial/` and `requirements/` are committed and pushed to the
+   default branch: issue bodies link to them by absolute URL
+   (`https://github.com/<owner>/<repo>/blob/<default-branch>/requirements/…`). If
+   they are not, ask the user to push first — or, if they want the issues now,
+   create them and say the links resolve once the documents are pushed.
+3. List existing milestones and issues — every page of them. Anything whose title
+   already exists is **skipped, not recreated** — re-running must not duplicate.
+4. Create the milestones in `M-xx` order, then the foundation issue, then the use
    case issues in `UC-xx` order — each assigned to its milestone, each body passed
    with `--body-file`.
-4. Update the README roadmap and backlog tables with the real issue numbers,
-   milestone URLs, and `0 / N closed` counts.
+5. Update the README roadmap and backlog tables with the real issue numbers and
+   milestone URLs, and set every **Status** cell to `open`. The **Closed** counts
+   stay `0 / N`; from here on, the pull request that closes each issue updates its
+   row and its milestone's count.
 
 ### 15. Verify and report
 
@@ -375,18 +424,22 @@ Check the Phase 3 output too:
       depends on it.
 - [ ] Every README and CONTRIBUTING link resolves, including into `initial/` and
       `requirements/`.
-- [ ] README, CHANGELOG and CONTRIBUTING carry no `{{token}}` and no guidance
-      comment.
+- [ ] README, CHANGELOG and CONTRIBUTING carry no `{{token}}` and no HTML comment
+      — the step 10 search, run again, prints nothing.
 - [ ] The README has no build, test, branching or release instructions — those
       are in CONTRIBUTING — and ends with the Changelog and Contributing sections.
 - [ ] CONTRIBUTING, the Development Workflow Document and `initial/Workflow.md`
       agree on the base branch (`develop`) and the pull request target.
-- [ ] The README's issue numbers match what GitHub actually returned.
+- [ ] The README's issue numbers match what GitHub actually returned, every
+      Status cell reads `open`, and every Closed count reads `0 / N`.
 
 Then tell the user:
+
 - The fourteen files written and where, and that `Brainstorm.md` moved into
   `initial/`.
 - The milestones and issues created — or why they were not.
+- That the foundation issue (`M-01`) is implemented by `scaffold-project`, and the
+  use-case issues after it by `implement-use-case` or `implement-use-cases-batch`.
 - Which defaults you applied without asking (project name, area codes, diagram
   composition) so they can correct them.
 - Anything recorded as an explicit deferred decision (unpinned versions,
@@ -399,7 +452,8 @@ Then tell the user:
   `release/x.y.z` into `main`; and create the rulesets *Develop: PRs only*,
   *Main: release PRs only* and *Version tags*, requiring the Branch Policy check
   and whatever CI checks the foundation issue introduces. This skill writes no
-  workflow files — do not claim a check exists that nobody has written yet.
+  workflow files — do not claim a check exists that nobody has written yet. On a
+  host other than GitHub, the same follow-ups are that host's branch protection.
 
 ## Quick Reference
 
@@ -447,8 +501,8 @@ Then tell the user:
   "Testing" are not deliverables; "Order management" is.
 - **Reading Phase 1 output from memory instead of disk.** Discards the user's
   review edits.
-- **Leaving template scaffolding in the output.** Delete guidance comments and
-  replace every `{{token}}`.
+- **Leaving template scaffolding in the output.** Delete every HTML comment — the
+  `GUIDANCE` blocks and the inline notes — and replace every `{{token}}`.
 - **Restating versions outside the Technology Stack Document.** It is the single
   source of truth; everything else links to it.
 - **Writing requirements no use case exercises**, or use cases citing

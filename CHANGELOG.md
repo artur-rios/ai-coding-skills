@@ -7,6 +7,83 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-18
+
+### Added
+
+- `guide-step-by-step`, which walks the user through a task they carry out themselves, such as configuring an app on
+  their own server: it gathers what the task needs, plans numbered steps, and gives one step per message with the exact
+  command, where to run it and what to expect, then waits for the output and checks it before the next step. It
+  writes each command for the target's own shell, on Linux, macOS or Windows.
+- `sync-skills.sh`, which installs the skills on Linux and macOS with nothing but `sh` and `git`, the twin of
+  `sync-skills.ps1`.
+- `--update` (`-Update`), which pulls the clone (`git pull --ff-only`) before syncing, and the README's recipes to run it
+  on a schedule with a systemd user timer, a launchd agent or a Windows scheduled task, so every machine stays on the
+  current skills.
+- Gemini CLI support: the skills install into `~/.agents/skills`, the folder of the Agent Skills standard that Codex,
+  Gemini CLI and opencode read.
+- The `lint` check enforces the Agent Skills limits on the front matter: a lowercase, hyphenated `name` of at most 64
+  characters and a `description` of at most 1024.
+
+### Changed
+
+- The sync scripts need no `.env`: without one, they install into `~/.claude/skills` and `~/.agents/skills`. A `.env`
+  lists its own folders, as any `<NAME>_SKILLS` line, and a folder may start with `~`, so one file works on every OS.
+  A path that isn't absolute on the running system is skipped instead of being created under the current folder.
+- `sync-skills.ps1` runs in the Windows PowerShell 5.1 built into Windows as well as PowerShell 7. It leaves identical
+  copies alone, writes the manifest without a byte order mark, removes only the link of a symlinked skill, and keeps
+  syncing the other targets when one fails.
+- `create-nuget-publish-workflow` publishes to nuget.org with Trusted Publishing (`NuGet/login`) instead of a stored
+  `NUGET_API_KEY`, since nuget.org API keys now expire after 30 days. **Upgrading:** create a Trusted Publishing policy
+  on nuget.org for the repository and `publish-package.yml`, add a `NUGET_USER` secret with the nuget.org profile name,
+  and remove `NUGET_API_KEY`.
+- `generate-specs-from-brainstorm` writes a README backlog with a `Status` column and a roadmap with separate `Closed`
+  and `Status` columns, kept current by each use case's pull request; names the tracker and how an issue's stage is
+  recorded; gives the Development Workflow Document the same approval gates as `Workflow.md`; specifies operational
+  use cases in the Use Case Specification; resumes an earlier run; and hands the foundation issue to `scaffold-project`.
+- `implement-use-case` and `implement-use-cases-batch` follow the tracker's status mechanism, close the issue
+  themselves after the merge (closing keywords do nothing on a non-default base), read the generated README layout
+  without asking, and raise an open foundation issue or earlier milestone first.
+- `implement-use-cases-batch` runs on GitHub only, quotes the project's own "an agent must not merge" rule in the
+  authorization request, waits for every check (required or not), merges pinned to the checked commit and confirms it
+  merged, and merges a moved base into the branch instead of rebasing.
+- `scaffold-project` takes over the foundation issue in a repository holding only the specification documents, works
+  with remotes other than GitHub (`{{RepoUrl}}`, branch protection instead of rulesets), defaults the Spring Boot Java
+  version to the installed JDK, and names Trusted Publishing for NuGet libraries.
+- `generate-project-docs` pins the docs toolchain the way Docsy documents it — `sass-embedded` as an exact dev
+  dependency, the site built through npm scripts, Hugo 0.166.0, Node.js LTS — takes the default branch and the Pages
+  base URL from the repository, and keeps an existing Pages workflow.
+- `scaffold-project` and `generate-project-docs` default to MIT under the author's own name; the Artur Rios Attribution
+  License is the default only when the author is Artur Rios.
+- `commit-staged-changes` follows a commit convention the repository documents itself, stops when a merge or rebase is
+  in progress or a hook fails (never `--no-verify`), and writes the message file without a byte order mark.
+- Commands that differ between systems now come with their PowerShell form across the skills.
+
+### Fixed
+
+- `scaffold-project`'s .NET web API: test projects use xUnit v3 (`xunit.v3.mtp-off`), which `ArturRios.Util.Test`
+  requires — they did not compile; packages that version with .NET stay on the target runtime's major, so restore no
+  longer fails now that .NET 11 is out; EF sensitive-data logging is off outside Development and Local; docker-compose
+  defaults to Production; JWT secrets under 32 bytes fail at startup; CORS no longer allows credentials; Docsy's theme
+  dependencies install with `npm run install:theme-deps`.
+- `scaffold-project`: the TypeScript `tsconfig.json` loads `@types/node` (TypeScript 6 stopped by default), the Spring
+  Initializr call URL-encodes its fields, Rust's unit-test command matches the crate kind, the Flutter verification
+  runs from the right folder, and Python names are kebab-case.
+- `create-nuget-publish-workflow` reads the evaluated project version, takes the SDK from `global.json` or the highest
+  target framework, counts `Directory.Build.props` when detecting packable projects, sets `RepositoryUrl` for GitHub
+  Packages, and `release.py` keeps a csproj's line endings.
+- `generate-project-docs`: the Swagger UI path resolves under the site's base path, Hugo sites configured in YAML or
+  JSON are detected, the Go coverage command creates its folder, and links use the default branch, not `main`.
+- `generate-specs-from-brainstorm` links issue bodies to the documents by absolute URL, reads existing milestones and
+  issues across every page, removes every template comment, and no longer claims a Branch Policy check that does not
+  exist yet.
+- `implement-use-case` and `implement-use-cases-batch` scope "never `main`" to repositories where `main` takes only
+  release pull requests, and read an ambiguous flow by its observable outcome.
+- `create-unit-tests` runs Rust unit tests on binary-only crates and drops pytest's `-m unit` when a project doesn't
+  mark its suites.
+- `guide-step-by-step` backs files up outside the service's config folders and follows symlinks, applies a socket-
+  activated SSH port change on Ubuntu, and restarts a systemd unit after `daemon-reload`.
+
 ## [1.0.0] - 2026-10-19
 
 The first release. It holds:
@@ -124,5 +201,6 @@ instead of copying them, and the `develop` / `release/<version>` / `main` branch
 - `implement-use-case` and `implement-use-cases-batch` find the workflow documents with a `find` that really skips
   `node_modules` and `.git`.
 
-[Unreleased]: https://github.com/artur-rios/ai-coding-skills/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/artur-rios/ai-coding-skills/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/artur-rios/ai-coding-skills/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/artur-rios/ai-coding-skills/releases/tag/v1.0.0

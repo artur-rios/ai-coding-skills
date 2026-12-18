@@ -1,0 +1,4 @@
+# codespell's settings, read by codespell itself when ci/lint.sh (the `lint` check in yggdrasil.yml) runs it.
+[codespell]
+# Names that are not misspellings: TestNG, the JVM test framework.
+ignore-words-list = testng

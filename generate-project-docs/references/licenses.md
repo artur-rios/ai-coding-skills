@@ -6,11 +6,14 @@ Only when the user asked for a license and none exists. Write to `LICENSE` at th
   License, whose copyright line and attribution clause are fixed to Artur Rios
 - Year: current year (from the system date)
 
-## Artur Rios Attribution License (the default)
+## Artur Rios Attribution License (the default for Artur Rios's own projects)
+
+Offered — as the default — only when the author resolved by `references/identity.md` is Artur Rios: its copyright line
+and attribution clause name him. For anyone else the default is MIT (below).
 
 Not an SPDX license — write this text verbatim, filling only `<year>`:
 
-```
+```text
 Artur Rios Attribution License
 
 Copyright (c) <year> Artur Rios (https://artur-rios.tech)
@@ -54,9 +57,9 @@ Use the canonical SPDX text. If you can fetch it, pull from
 `Apache-2.0.txt`, `GPL-3.0-only.txt`, `BSD-3-Clause.txt`) and fill placeholders. Otherwise use the
 templates below / your own knowledge of the standard text — never paraphrase a license.
 
-## MIT
+## MIT (the default for everyone else)
 
-```
+```text
 MIT License
 
 Copyright (c) <year> <author-name>

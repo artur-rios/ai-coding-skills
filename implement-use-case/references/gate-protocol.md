@@ -54,6 +54,11 @@ Document still saying "branch from `main`" in a repository on the `develop` flow
 name the file and section, and say you will follow the enforced model. Fixing the
 document is a separate change, not part of this use case.
 
+Show too what the use case depends on that is not done yet: an open foundation
+issue — the project scaffold, which `scaffold-project` implements, not this skill —
+or an open issue of an earlier milestone. Ask whether to go ahead anyway or do that
+first.
+
 This is the cheapest gate. A misread requirement caught here costs a paragraph; it
 costs a rewrite at Gate 2.
 
@@ -82,13 +87,17 @@ since both ship inside the same pull request. Say at this gate:
   marker you chose when the file has no completed row to copy;
 - the exact CHANGELOG entry and the `## [Unreleased]` subsection it goes under — or
   that the repository has no `CHANGELOG.md`, so none will be written;
-- the base branch the pull request targets (`develop` on the `develop` flow, never
-  `main`).
+- the base branch the pull request targets (`develop` on the `develop` flow; never
+  a `main` that takes only release pull requests).
 
 ### Gate 4 — after the human merges, before closing out
 
 The user reviews, merges, and deletes the branch. You do none of those. When they
-confirm the merge, ask before moving the issue to done and closing it.
+confirm the merge, ask before moving the issue to done and closing it. On a yes,
+move it with the status mechanism (`doc-discovery.md` §4) and close it —
+`gh issue close <n>` on GitHub; or, if the user closes it themselves, confirm it is
+closed. Do not assume the merge closed it: a closing keyword works only for pull
+requests into the repository's default branch.
 
 Confirm the README tracking and the CHANGELOG entry landed with the merge. If they
 did not, report it and ask — editing either outside a pull request is a change to
@@ -100,9 +109,10 @@ the base branch, and that is the user's call.
 - **Merging.** Never merge, even with approval to open the pull request.
 - **Deleting the branch.** It goes with the merge.
 - **Force-pushing** to a shared branch, or rewriting published history.
-- **Releasing.** Cutting `release/*`, opening or merging a pull request into
-  `main`, and tagging a version are the repository owner's steps, per
-  `CONTRIBUTING.md`. A use case ends at its merge into the integration branch.
+- **Releasing.** Cutting `release/*`, opening or merging a pull request into a
+  `main` that takes only release pull requests, and tagging a version are the
+  repository owner's steps, per `CONTRIBUTING.md`. A use case ends at its merge into
+  the integration branch.
 
 You may prepare and push a branch, and open a pull request once Gate 3 clears.
 That is the boundary.

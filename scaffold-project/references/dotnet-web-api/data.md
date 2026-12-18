@@ -286,7 +286,16 @@ builds, tests green, and then fails the first time Data Protection persists a
 key — the worst kind of failure, because nothing in the suite touches that path.
 
 ```bash
-<NAME>_DATA_CONNECTIONSTRING="Host=localhost;Port=5432;Database=<name>;Username=postgres;Password=postgres"   dotnet ef migrations add InitialCreate     --project src/Infrastructure/<Prefix>.<Name>.Data     --startup-project src/Infrastructure/<Prefix>.<Name>.Data
+<NAME>_DATA_CONNECTIONSTRING="Host=localhost;Port=5432;Database=<name>;Username=postgres;Password=postgres" \
+  dotnet ef migrations add InitialCreate \
+    --project src/Infrastructure/<Prefix>.<Name>.Data \
+    --startup-project src/Infrastructure/<Prefix>.<Name>.Data
+```
+
+PowerShell has no per-command assignment, so set the variable for the session first:
+
+```powershell
+$env:<NAME>_DATA_CONNECTIONSTRING="Host=localhost;Port=5432;Database=<name>;Username=postgres;Password=postgres"; dotnet ef migrations add InitialCreate --project src/Infrastructure/<Prefix>.<Name>.Data --startup-project src/Infrastructure/<Prefix>.<Name>.Data
 ```
 
 The connection string is a placeholder — nothing connects while a migration is

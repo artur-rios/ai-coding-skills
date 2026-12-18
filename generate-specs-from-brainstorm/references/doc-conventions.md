@@ -10,7 +10,7 @@ inside one another. `Brainstorm.md` lives **inside `initial/`** alongside the
 documents it produced, and `README.md`, `CHANGELOG.md` and `CONTRIBUTING.md` sit
 at the root, written together in Phase 3:
 
-```
+```text
 <project-root>/
 ├── README.md
 ├── CHANGELOG.md
@@ -60,7 +60,7 @@ and `# Contributing`.
 | `BR-xx` | Business rule | `BR-01` … zero-padded, sequential | `initial/Business Rules.md` |
 | `FR-<AREA>-xx` | Functional requirement | `FR-PE-01` — area code + zero-padded number restarting per area | System Requirements Document §3 |
 | `NFR-xx` | Non-functional requirement | `NFR-01` … zero-padded, sequential across the whole document | System Requirements Document §6 |
-| `UC-xx` | Use case | `UC-01` … zero-padded, sequential across the whole document | Use Case Specification Document §2 |
+| `UC-xx` | Use case | `UC-01` … zero-padded, sequential across the whole document, operational use cases included | Use Case Specification Document §2 |
 | `AF-xx` | Alternative / exception flow | `AF-01` … numbered **within** its own use case, restarting at `01` for each | Use Case Specification Document, inside each use case |
 | `TC-<AREA>-xx` | Test case grouping | Optional; only when the Testing Specification enumerates named suites | Testing Specification Document |
 | `M-xx` | Milestone | `M-01` … zero-padded, sequential in dependency order | GitHub milestone titles and the README roadmap |
@@ -160,7 +160,8 @@ external actors at all). Never emit an empty or placeholder diagram.
 
 ## 8. No placeholders in output
 
-Generated documents must contain no `TBD`, no `TODO`, no `{{token}}`, no
-`<!-- GUIDANCE -->` comment, and no bracketed instruction left over from a
+Generated documents must contain no `TBD`, no `TODO`, no `{{token}}`, no HTML
+comment of any kind — the templates' `<!-- GUIDANCE -->` blocks and their inline
+`<!-- … -->` notes alike — and no bracketed instruction left over from a
 template. Anything the source material does not answer is asked as a question
 **before** writing, per `gap-questions.md` — it is never shipped as a gap marker.

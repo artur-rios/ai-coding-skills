@@ -36,17 +36,22 @@ Brainstorm.md", "create the requirements documents for this project", "expand
 these notes into a vision and requirements doc", or "break the specs into
 milestones and issues".
 
+It needs a brainstorm or free-form notes to expand. Without them it stops, and
+offers to wait while you write one or to interview you into a `Brainstorm.md`.
+
 It is **not** for documenting existing code — for a README and a docs site, use
 [generate-project-docs](generate-project-docs.md). This skill writes documents
-and a backlog only; it writes no code. To implement one of the issues it creates,
-use [implement-use-case](implement-use-case.md).
+and a backlog only; it writes no code. The foundation issue it creates is
+implemented by [scaffold-project](scaffold-project.md); each use-case issue by
+[implement-use-case](implement-use-case.md), or several at once by
+[implement-use-cases-batch](implement-use-cases-batch.md).
 
 ## What you get
 
 `initial/` and `requirements/` are siblings at the project root, and the brainstorm
 ends up inside `initial/` beside the documents it produced:
 
-```
+```text
 <project-root>/
 ├── README.md
 ├── CHANGELOG.md
@@ -93,7 +98,10 @@ test commands from the Testing Specification, the branching model (`feature/` an
 into `main`, merged with a merge commit and tagged `vx.y.z`), Conventional Commits
 and the rule to record every noticeable change under `## [Unreleased]` in the same
 pull request, versioning (SemVer, with what major / minor / patch mean for this
-kind of project and where the version lives), and releasing.
+kind of project and where the version lives), and releasing. It names a Branch
+Policy check and rulesets only if the repository already has them; otherwise it
+says the model is meant to be enforced by them (branch protection, off GitHub) and
+is a convention until they exist.
 
 ## The backlog
 
@@ -102,12 +110,18 @@ kind of project and where the version lives), and releasing.
 | Issue | Exactly one per `UC-xx`, plus exactly one foundation issue — `issue count = use cases + 1`. Nothing else; a third kind of issue is invented work. |
 | Foundation issue | Created first, so every use-case issue has a codebase to land in. Covers the project scaffold and initial infrastructure — repository layout, dependencies, configuration, persistence bootstrap, test project, CI — as far as the Operations & Infrastructure and Technology Stack documents specify them. The `IR-xx` requirements become its Definition of Done, not issues of their own. |
 | Milestone | A deliverable slice, not a sprint or a category. 3–7 for a typical project, dependency-ordered: `M-01 — Foundation` holds the foundation issue alone, then one milestone per domain area, then cross-cutting and hardening where the documents define them. |
+| Who implements them | The foundation issue: [scaffold-project](scaffold-project.md). The use-case issues: [implement-use-case](implement-use-case.md) and [implement-use-cases-batch](implement-use-cases-batch.md). |
+| Operational use cases | A health endpoint or a maintenance job is a `UC-xx` in the Use Case Specification Document, continuing its numbering, and gets an issue like any use case; the Operations & Infrastructure Document links to it. |
+| Issue bodies | Their links into the documents are absolute (`https://github.com/<owner>/<repo>/blob/<default-branch>/requirements/…`), so the documents must be pushed for them to resolve — the skill checks first, and asks you to push. |
+| README tracking | Roadmap: `Closed` (`0 / N`) and `Status` columns. Backlog: a `Status` column per issue. `planned` before the issues exist, `open` once they do; from then on, the pull request that closes an issue sets its row to `done` and updates its milestone's count — the convention the implement skills follow. |
 | Due dates | Never invented. Omitted unless you give real ones. |
-| Re-runs | Milestones and issues whose titles already exist are skipped, not recreated. |
+| Re-runs | Milestones and issues whose titles already exist are skipped, not recreated. Existing titles are read across every page. |
 
 Creating them on GitHub happens only after you approve the plan. If you decline —
-or if `gh` isn't available, isn't authenticated, or the repo has no GitHub remote —
-the README roadmap stands as the plan and the skill says so.
+or if `gh` isn't available, isn't authenticated, the repo has no GitHub remote, or
+the tracker you named in Phase 1 is on another host (GitLab, Azure DevOps, Jira) —
+the README roadmap stands as the plan and the skill says so. It does not improvise
+another tracker's API.
 
 ## The two workflow documents
 
@@ -119,7 +133,16 @@ They are complementary, not duplicates:
 | `requirements/Development Workflow Document.md` | *What is the process?* — the normative branch pattern, issue status lifecycle, testing gate, and Definition of Done. |
 
 The formal document **formalizes** the approved `initial/Workflow.md`. Where the
-two could disagree, the version you approved wins.
+two could disagree, the version you approved wins. Both carry the same approval
+gates — the design and plan before the branch, then before Testing, before the
+pull request, and before Done, with only Todo → In Progress made unattended — and
+the same rule for tests: grown with the implementation, in the order the Testing
+Specification sets.
+
+Both name the **tracker** (host and repository URL) and the **status mechanism**
+you gave in Phase 1 — a project board's Status field, existing labels, or none.
+With none, issues are only open or closed, and closing the issue is the only
+tracker action.
 
 Both default to the `develop` flow: each unit of work is branched from `develop`,
 records its change under `## [Unreleased]` in `CHANGELOG.md` and marks its README
@@ -145,9 +168,11 @@ than shifting everything below it.
 
 ## How it works
 
-1. **Locate** the brainstorm and derive the project root. Stop and ask if
-   `initial/`, `requirements/`, or a root README, CHANGELOG or CONTRIBUTING
-   already has content.
+1. **Locate** the brainstorm and derive the project root. If `initial/`,
+   `requirements/`, or a root README, CHANGELOG or CONTRIBUTING already has
+   content, offer to resume an earlier run — at step 7 when `initial/` is complete
+   and `requirements/` absent, at step 11 when `requirements/` is complete — and
+   otherwise stop and ask.
 2. **Inventory Phase 1 gaps** against the per-document checklists.
 3. **Ask** everything missing, in one batch.
 4. **Write `initial/`** — three inline outlines plus the `Workflow.md` template.
@@ -158,18 +183,22 @@ than shifting everything below it.
 8. **Inventory Phase 2 gaps** and ask in one batch.
 9. **Write `requirements/`** in dependency order — Technology Stack first, so
    every later document links to it instead of restating versions.
-10. **Verify** traceability, links, leftover scaffolding, and workflow consistency.
+10. **Verify** traceability, links, leftover scaffolding — no `TBD`, `TODO`,
+    `{{token}}` or HTML comment, found with `grep` or `Select-String` — and
+    workflow consistency.
 11. **Derive** the issues — one per use case plus the foundation issue — and group
     them into milestones.
 12. **Write the README, CHANGELOG and CONTRIBUTING**, with the roadmap and
     backlog as a plan.
 13. **Stop for approval** before anything is created on GitHub.
-14. **Create** the milestones and issues, then fill the README with real numbers.
-15. **Verify and report** the files, the backlog, any defaults applied, any
-    deferred decisions, and the repository set-up CONTRIBUTING describes but the
-    skill does not perform — creating `develop` and making it the default branch,
-    a Branch Policy workflow, and the *Develop: PRs only*, *Main: release PRs only*
-    and *Version tags* rulesets.
+14. **Create** the milestones and issues — after checking the documents they link
+    to are pushed — then fill the README with real numbers and `open` statuses.
+15. **Verify and report** the files, the backlog, who implements what (the
+    foundation issue is `scaffold-project`'s), any defaults applied, any deferred
+    decisions, and the repository set-up CONTRIBUTING describes but the skill does
+    not perform — creating `develop` and making it the default branch, a Branch
+    Policy workflow, and the *Develop: PRs only*, *Main: release PRs only* and
+    *Version tags* rulesets.
 
 ## What it refuses to guess
 
