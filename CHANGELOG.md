@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The README's update recipes say how to run them once a day instead of hourly, for systemd, launchd and Task
+  Scheduler, and the Windows task makes up a run the computer was off for.
+
 ## [2.0.0] - 2026-12-18
 
 ### Added
