@@ -215,7 +215,8 @@ The `build` job checks out with `submodules: recursive` (the Docsy theme) and
 `docs/themes/docsy` (Docsy 0.17 and later have no `postinstall`, so a plain
 `npm install` leaves the theme's own dependencies — Bootstrap, Font Awesome —
 missing and the build fails on the SCSS imports),
-sets up Hugo Extended, runs `actions/configure-pages` for the base URL, downloads
+sets up Hugo (the extended edition, which Docsy required through 0.18 and no
+longer does), runs `actions/configure-pages` for the base URL, downloads
 the `coverage-report` artifact from the latest successful `tests.yml` run pushed
 to `main` into `docs/coverage-report` (failing rather than publishing without
 it), builds with Hugo and uploads `docs/public` with

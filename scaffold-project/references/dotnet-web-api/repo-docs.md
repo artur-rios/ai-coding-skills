@@ -167,7 +167,7 @@ python scripts/openapi.py
 
 The site is built with [Hugo](https://gohugo.io/) and the [Docsy](https://www.docsy.dev/) theme from
 `docs/`. Its Changelog and Contributing pages render this file and `CHANGELOG.md` directly, so they
-are never copied into the site. To preview it locally — Hugo Extended and Node.js required:
+are never copied into the site. To preview it locally — Hugo and Node.js required:
 
 ```bash
 git submodule update --init --recursive
