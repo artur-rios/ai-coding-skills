@@ -10,11 +10,11 @@
 
 checks:
   lint: # ci/lint.sh: markdownlint-cli2 (.markdownlint-cli2.jsonc), codespell (.codespellrc), skills' front matter
-    image: node:24.22.2-bookworm@sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40
+    image: node:26.15.1-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be
     run: ci/lint.sh
 
 # After yggdrasil's own branch policy (ci/branch-policy.sh says what it adds), in a small image from the root of the
 # pull request's head checkout.
 branchPolicy:
-  image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+  image: alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
   run: sh ci/branch-policy.sh
