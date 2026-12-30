@@ -145,7 +145,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     public const string TokenIssuer = "<name>-tests";
     public const string TokenAudience = "<name>-tests";
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16-alpine").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:19-alpine").Build();
 
     /// <summary>The connection string of the running container's database.</summary>
     public string ConnectionString => _container.GetConnectionString();

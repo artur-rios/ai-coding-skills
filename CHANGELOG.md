@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The README's update recipes say how to run them once a day instead of hourly, for systemd, launchd and Task
   Scheduler, and the Windows task makes up a run the computer was off for.
+- `generate-project-docs` gives the docs toolchain of Docsy 0.19 where it gave Docsy 0.18's: `@docsy/theme` `^0.19.0`,
+  Hugo 0.173.1 or newer (0.173.2 in the Pages workflow) and `sass-embedded` 1.109.0.
+- `scaffold-project`'s functional test fixture starts `postgres:19-alpine`, not `postgres:16-alpine`.
 
 ## [2.0.0] - 2026-12-18
 

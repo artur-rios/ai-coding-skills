@@ -47,13 +47,13 @@ If a site exists, do NOT re-init. Only:
 ## Creating from scratch
 
 Run from the repo root. Docsy needs **Hugo Extended** at a version its release supports (the release notes of the
-`@docsy/theme` version you install: Docsy 0.18 needs **v0.160.1 or newer** and is tested up to **v0.166.0**),
-**Dart Sass** (0.17 and later compile their SCSS with it) and **Node.js** at the active LTS release. Dart Sass comes
-from npm, the way Docsy's installation guide does it: `docs/package.json` pins the `sass-embedded` package (step 2),
-whose `sass` npm puts on the `PATH` of the package's scripts — so the site is always built through them
-(`npm run build`, `npm run serve` in `docs/`), never with a bare `hugo`, and nothing is installed system-wide. Check
-`hugo version` before building, and list Hugo Extended and Node.js under the docs site in CONTRIBUTING's
-Prerequisites (Dart Sass arrives with `npm ci`).
+`@docsy/theme` version you install, and `module.hugoVersion.min` in the package's `hugo.yaml`: Docsy 0.19 needs
+**v0.173.1 or newer**, and the author's sites build with **v0.173.2**), **Dart Sass** (0.17 and later compile their
+SCSS with it) and **Node.js** at the active LTS release. Dart Sass comes from npm, the way Docsy's installation guide
+does it: `docs/package.json` pins the `sass-embedded` package (step 2), whose `sass` npm puts on the `PATH` of the
+package's scripts — so the site is always built through them (`npm run build`, `npm run serve` in `docs/`), never
+with a bare `hugo`, and nothing is installed system-wide. Check `hugo version` before building, and list Hugo
+Extended and Node.js under the docs site in CONTRIBUTING's Prerequisites (Dart Sass arrives with `npm ci`).
 
 ### 1. Init the site
 
@@ -82,18 +82,18 @@ Artur Rios Attribution License, the SPDX id such as `MIT` for a standard one):
     "serve": "hugo server"
   },
   "devDependencies": {
-    "@docsy/theme": "^0.18.0",
-    "sass-embedded": "1.106.1"
+    "@docsy/theme": "^0.19.0",
+    "sass-embedded": "1.109.0"
   }
 }
 ```
 
 Use the current release: check `npm view @docsy/theme version` and write that range, and pin `sass-embedded`
-**exactly** (no `^`) at the Dart Sass version that release's notes name — 1.106.1 for Docsy 0.18 (Docsy's guide:
-`npm install --save-exact --save-dev sass-embedded@<version>`). Docsy 0.17 and later run PostCSS only when the site
-has a `postcss.config.*`, so `autoprefixer`, `postcss` and `postcss-cli` are added only together with one — an older
-Docsy (0.16 and earlier, which an existing site may pin) still needs all three. Then install, which writes
-`docs/package-lock.json`:
+**exactly** (no `^`) at the Dart Sass version that release's notes name (Docsy's guide:
+`npm install --save-exact --save-dev sass-embedded@<version>`) — 1.109.0 is the one the author's sites build Docsy
+0.19 with. Docsy 0.17 and later run PostCSS only when the site has a `postcss.config.*`, so `autoprefixer`,
+`postcss` and `postcss-cli` are added only together with one — an older Docsy (0.16 and earlier, which an existing
+site may pin) still needs all three. Then install, which writes `docs/package-lock.json`:
 
 ```bash
 (cd docs && npm install)
@@ -532,11 +532,12 @@ jobs:
       # Whatever the stack, the report's index.html must end up in docs/coverage-report/.
       # --- end of coverage report ---
 
-      # The newest Hugo the installed Docsy release is tested with (its release notes); 0.166.0 for Docsy 0.18.
+      # The newest Hugo the installed Docsy release is tested with (its release notes). Docsy 0.19 needs 0.173.1 or
+      # newer; 0.173.2 is what the author's sites build with.
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: '0.166.0'
+          hugo-version: '0.173.2'
           extended: true
 
       - name: Setup Node
