@@ -46,14 +46,16 @@ If a site exists, do NOT re-init. Only:
 
 ## Creating from scratch
 
-Run from the repo root. Docsy needs **Hugo Extended** at a version its release supports (the release notes of the
+Run from the repo root. Docsy needs **Hugo** at a version its release supports (the release notes of the
 `@docsy/theme` version you install, and `module.hugoVersion.min` in the package's `hugo.yaml`: Docsy 0.19 needs
 **v0.173.1 or newer**, and the author's sites build with **v0.173.2**), **Dart Sass** (0.17 and later compile their
-SCSS with it) and **Node.js** at the active LTS release. Dart Sass comes from npm, the way Docsy's installation guide
+SCSS with it) and **Node.js** at the active LTS release. Docsy 0.19 dropped its requirement of Hugo's extended
+edition, which 0.18 and earlier had: either edition builds it, and the workflow below installs the extended one, a
+superset. Dart Sass comes from npm, the way Docsy's installation guide
 does it: `docs/package.json` pins the `sass-embedded` package (step 2), whose `sass` npm puts on the `PATH` of the
 package's scripts — so the site is always built through them (`npm run build`, `npm run serve` in `docs/`), never
-with a bare `hugo`, and nothing is installed system-wide. Check `hugo version` before building, and list Hugo
-Extended and Node.js under the docs site in CONTRIBUTING's Prerequisites (Dart Sass arrives with `npm ci`).
+with a bare `hugo`, and nothing is installed system-wide. Check `hugo version` before building, and list Hugo and
+Node.js under the docs site in CONTRIBUTING's Prerequisites (Dart Sass arrives with `npm ci`).
 
 ### 1. Init the site
 
@@ -533,7 +535,8 @@ jobs:
       # --- end of coverage report ---
 
       # The newest Hugo the installed Docsy release is tested with (its release notes). Docsy 0.19 needs 0.173.1 or
-      # newer; 0.173.2 is what the author's sites build with.
+      # newer; 0.173.2 is what the author's sites build with. Docsy 0.19 no longer requires the extended edition;
+      # it is installed because it is a superset of the standard one.
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:

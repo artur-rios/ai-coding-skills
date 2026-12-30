@@ -16,7 +16,8 @@ git configuration, asking the user only for what git can't provide.
 
 ## Docs theme package
 
-The Hugo site uses **Docsy**, Google's technical-documentation theme, installed from npm as `@docsy/theme`
+The Hugo site uses **Docsy**, the technical-documentation theme (a Linux Foundation project since 0.18.0; it began
+at Google), installed from npm as `@docsy/theme`
 (declared in `docs/package.json`, loaded with `theme = '@docsy/theme'` and `themesDir = 'node_modules'`).
 
 Docsy is the default for this skill — don't substitute another theme unless the user asks. If they do,

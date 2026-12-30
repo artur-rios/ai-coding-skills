@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `generate-project-docs` gives the docs toolchain of Docsy 0.19 where it gave Docsy 0.18's: `@docsy/theme` `^0.19.0`,
   Hugo 0.173.1 or newer (0.173.2 in the Pages workflow) and `sass-embedded` 1.109.0.
 - `scaffold-project`'s functional test fixture starts `postgres:19-alpine`, not `postgres:16-alpine`.
+- `generate-project-docs` and `scaffold-project` no longer say Docsy needs Hugo's extended edition, a requirement
+  Docsy 0.19.0 dropped, and no longer call Docsy Google's theme: it is a Linux Foundation project since 0.18.0.
 
 ## [2.0.0] - 2026-12-18
 

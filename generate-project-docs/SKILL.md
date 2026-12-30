@@ -206,7 +206,7 @@ content directories and rewrites the config.
 
 Write the Pages workflow from `references/hugo-setup.md` step 7: on push to the default branch (step 1) touching
 `docs/**`, `CHANGELOG.md` or `CONTRIBUTING.md` (and `workflow_dispatch`), it builds the coverage report when one is
-published (the stack's setup and coverage steps from `references/stacks.md`), sets up Hugo Extended at the version
+published (the stack's setup and coverage steps from `references/stacks.md`), sets up Hugo at the version
 Docsy is tested with, runs `npm ci` in `docs/`, takes the base URL from `actions/configure-pages`, builds with
 `npm run build` in `docs/`, and deploys `docs/public` through the GitHub Pages deployment API.
 
@@ -248,7 +248,7 @@ command to preview (`npm run serve` in `docs/`, after `npm ci` there). Remind th
 | README links to CHANGELOG / CONTRIBUTING? | Library: absolute GitHub URLs on the default branch (the README ships in the package). Application: relative. |
 | Which branch? | The default branch, detected in step 1 — README links, `github_branch`, the workflow's trigger. |
 | Which license by default? | The Artur Rios Attribution License when the resolved author is Artur Rios; MIT otherwise. |
-| How is the site built? | Through `docs/package.json`'s scripts (`npm run build` / `serve` in `docs/`), which put the pinned `sass-embedded` on the `PATH`; Hugo Extended at the version Docsy is tested with. |
+| How is the site built? | Through `docs/package.json`'s scripts (`npm run build` / `serve` in `docs/`), which put the pinned `sass-embedded` on the `PATH`; Hugo at the version Docsy is tested with. |
 | A Pages workflow exists? | Any workflow using `actions/deploy-pages` is it: fix its `paths`, keep its name and structure. |
 | One page or many? | Library: one per package for a family, one total for a single package. Application: one per topic that has content. |
 | Where do versions live? | The manifest. A library's README shows them through registry badges; `CHANGELOG.md` lists every release. No version number typed into the README. |
